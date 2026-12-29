@@ -334,6 +334,16 @@ export function buildWhatsAppUrl(phone: unknown, text: string): string | null {
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
+/** Lien de partage WhatsApp générique (sans destinataire imposé) pour un texte donné. */
+export function buildWhatsAppShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+/** Lien de partage e-mail générique (sans destinataire) pour un objet et un corps donnés. */
+export function buildMailtoShareUrl(subject: string, body: string): string {
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export function buildMailtoUrl(email: unknown, subject: string, body: string): string | null {
   if (!isValidEmail(email)) return null;
   return `mailto:${String(email).trim()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
