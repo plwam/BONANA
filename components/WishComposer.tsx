@@ -222,7 +222,12 @@ export default function WishComposer({
         <div className="bn-composer-grid">
           <div className="bn-composer-main">
             {result ? (
-              <ShareResult result={result} recipient={recipient} onReset={handleReset} />
+              <ShareResult
+                result={result}
+                recipient={recipient}
+                onReset={handleReset}
+                onEdit={() => setResult(null)}
+              />
             ) : (
               <form className="bn-form" onSubmit={handleSubmit} noValidate>
                 <fieldset className="bn-step">
