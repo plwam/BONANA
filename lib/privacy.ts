@@ -20,7 +20,7 @@ export const privacy = {
       title: "Aucun vœu n’est stocké sur nos serveurs",
       paragraphs: [
         "Lorsque vous composez un vœu, tout se passe dans votre navigateur. Le message, le prénom, l’écrin et le lien choisis sont encodés dans un jeton glissé dans l’adresse du lien unique (/w/…).",
-        "Ce jeton n’est pas chiffré : il est simplement encodé en base64url. Toute personne qui possède le lien peut lire le vœu. Ne mettez dans votre message rien que vous ne diriez pas à voix haute, et ne partagez le lien qu’avec la personne concernée.",
+        "Ce jeton n’est pas chiffré : il est simplement encodé en base64url. Toute personne qui possède le lien peut lire le vœu. Ne mettez dans votre message rien que vous ne diriez pas à voix haute, et ne partagez le lien qu’avec la personne concernée — ou avec votre groupe lorsque vous créez un vœu collectif.",
         "BONANA ne copie et ne conserve ni le contenu de votre vœu, ni le prénom du destinataire, ni votre adresse e-mail ou votre numéro WhatsApp.",
       ],
     },
@@ -33,6 +33,14 @@ export const privacy = {
       items: [
         "bonana-theme (localStorage) : mémorise votre choix de thème clair ou sombre. Vous pouvez l’effacer à tout moment en vidant le stockage du site ou en changeant simplement de thème.",
         "bonana-draft (localStorage) : conserve le vœu en cours de rédaction sur cet appareil pour vous permettre de le reprendre plus tard. Le numéro WhatsApp et l’adresse e-mail du destinataire n’y figurent jamais. Le brouillon s’efface dès l’envoi, ou via le bouton « Effacer ».",
+      ],
+    },
+    {
+      id: "lien-public",
+      title: "Le lien public pour un groupe",
+      paragraphs: [
+        "Lorsque vous choisissez « Un groupe », BONANA crée un vœu collectif identifié par un simple lien public (/w/…). Vous pouvez le partager dans un groupe WhatsApp, une conversation ou par tout autre canal : chaque membre qui possède le lien peut ouvrir le vœu, sans compte et sans validation individuelle.",
+        "Ce lien n’est jamais référencé sur les moteurs de recherche, ne disparaît pas après une première lecture et ne permet pas de savoir qui l’a ouvert : BONANA ne compte ni les visites, ni les clics, ni l’identité des personnes qui consultent le vœu.",
       ],
     },
     {

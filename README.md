@@ -15,11 +15,11 @@ d’autre.
 ## Ce que sait faire le site
 
 ### Composer un vœu
-1. **À qui pensez-vous ?** 8 liens : `crush`, `amour`, `famille`, `friend`,
-   `bestfriend`, `collegue`, `fratrie`, `moi` (le ton, les exemples de messages
-   et les citations s’adaptent).
+1. **À qui pensez-vous ?** 9 liens : `crush`, `amour`, `famille`, `friend`,
+   `bestfriend`, `collegue`, `fratrie`, `groupe`, `moi` (le ton, les exemples
+   de messages et les citations s’adaptent).
 2. **Votre petite phrase** : 280 caractères maximum, compteur en direct,
-   24 formules d’inspiration et une bibliothèque de 40 citations (4 tons × 10)
+   27 formules d’inspiration et une bibliothèque de 40 citations (4 tons × 10)
    utilisables en un clic directement dans le message.
 3. **Qui l’envoie ?** prénom en signature (40 caractères) ou case
    « Rester anonyme » : le lien porte alors « Quelqu’un qui pense à toi ».
@@ -27,8 +27,11 @@ d’autre.
    sa palette, son image et ses variables CSS (`--wx-*`). L’aperçu se met à
    jour en direct.
 5. **Comment l’envoyer ?**
-   - **Lien unique** : le vœu est encodé dans l’URL `/w/<jeton>` ; aucune base
-     de données, aucun compte.
+   - **Lien public** : le vœu est encodé dans l’URL `/w/<jeton>` ; aucune base
+     de données, aucun compte. Choisi avec la pastille « Un groupe », ce lien
+     se partage tel quel dans un groupe WhatsApp : chaque membre qui clique
+     découvre le vœu, autant de fois qu’il le souhaite, et le message WhatsApp
+     prérempli invite à choisir le groupe.
    - **WhatsApp anonyme** : BONANA envoie lui-même le lien depuis son compte
      WhatsApp ; le destinataire ne voit ni le numéro ni le nom de l’expéditeur.
    - **E-mail anonyme** : BONANA expédie un e-mail signé BONANA contenant
@@ -37,6 +40,8 @@ d’autre.
 ### La page destinataire (`/w/<jeton>`)
 - Lettre mise en scène dans la palette de l’écrin (image, sceau, date, relation,
   signature ou anonymat).
+- Vœu collectif : badge « Vœu collectif », en-tête « À vous tous, » ou nom du
+  groupe, et rappel que chaque membre peut ouvrir le lien.
 - Actions discrètes : copier le lien, partager (Web Share), envoyer sur WhatsApp,
   imprimer (feuille d’impression dédiée).
 - Section « À votre tour » avec le bouton **« Souhaiter à quelqu’un d’autre à
@@ -205,7 +210,7 @@ npm test
 ```
 
 - `tests/wish.test.mjs` : encodage/décodage, validation, nettoyage, téléphones,
-  e-mails, liens de partage, dates, troncature (16 tests).
+  e-mails, liens de partage, vœux publics de groupe, dates, troncature.
 - `tests/delivery.test.mjs` : validation serveur de l’envoi anonyme, messages
   neutres, échappement HTML, origine autorisée, limiteur de débit, quota
   quotidien, charges utiles et gestion d’erreurs Resend/Brevo et

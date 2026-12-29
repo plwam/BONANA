@@ -20,6 +20,8 @@ test("la politique de confidentialite couvre tous les traitements sans lien GitH
   assert.equal(privacy.contact, undefined);
   assert.match(text, /bonana-theme/);
   assert.match(text, /bonana-draft/);
+  assert.match(text, /vœu collectif/);
+  assert.match(text, /lien public/);
   assert.match(text, /Resend/);
   assert.match(text, /Brevo/);
   assert.match(text, /Meta/);
@@ -38,4 +40,5 @@ test("la FAQ ne renvoie vers aucun depot et chaque question est unique", () => {
   assert.equal(text.includes("github.com"), false);
   assert.match(text, /envoi anonyme/);
   assert.match(text, /Rester anonyme/);
+  assert.match(text, /groupe WhatsApp/);
 });

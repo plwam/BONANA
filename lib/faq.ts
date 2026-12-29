@@ -11,7 +11,11 @@ export const faq = {
   items: [
     {
       q: "Comment fonctionne BONANA ?",
-      a: "Vous composez votre vœu en quelques secondes : un lien (my crush, ma famille, un ami…), un petit message, votre prénom ou l’anonymat, un écrin. BONANA fabrique ensuite un lien unique qui contient le vœu. Vous l’envoyez par WhatsApp, par e-mail ou vous le partagez comme vous voulez.",
+      a: "Vous composez votre vœu en quelques secondes : un lien (my crush, ma famille, un ami, un groupe…), un petit message, votre prénom ou l’anonymat, un écrin. BONANA fabrique ensuite un lien unique qui contient le vœu. Vous l’envoyez par WhatsApp, par e-mail ou vous le partagez comme vous voulez.",
+    },
+    {
+      q: "Puis-je envoyer un vœu à un groupe WhatsApp ?",
+      a: "Oui. Choisissez la pastille « Un groupe » à la première étape, puis gardez le mode « Lien public » à l’étape 5. BONANA génère un lien unique que vous pouvez partager dans votre groupe WhatsApp : chaque membre qui clique découvre le vœu, autant de fois qu’il le souhaite. Le lien n’est pas indexé par les moteurs de recherche et aucune donnée n’est stockée, mais toute personne qui le possède peut l’ouvrir : ne le diffusez qu’aux personnes concernées.",
     },
     {
       q: "Faut-il créer un compte ?",

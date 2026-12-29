@@ -153,6 +153,23 @@ Réponses attendues : `200 {"ok":true,"channel":"whatsapp","provider":"..."}`,
 contact invalide, `429` en cas de rafale, `503` si le canal n’est pas configuré
 ou si le quota est atteint, `502` si le fournisseur refuse l’envoi.
 
+## Lien public pour un groupe
+
+Le mode **Lien public** ne passe pas par `/api/send` : le vœu reste entièrement
+dans le lien (`/w/<jeton>`, avec le marqueur `p: 1`). Il est pensé pour être
+partagé dans un groupe WhatsApp ou toute conversation :
+
+1. Choisir la pastille « Un groupe » à l’étape 1 (le canal bascule
+   automatiquement sur « Lien public »).
+2. Écrire le message et signer (ou rester anonyme).
+3. Copier le lien ou cliquer sur « Partager dans WhatsApp » : le message
+   prérempli contient le lien, et chaque membre du groupe peut l’ouvrir autant
+   de fois qu’il le souhaite.
+
+Le lien public reste en `noindex, nofollow`, n’est pas compté et ne stocke
+aucune donnée. Toute personne qui le possède peut le lire : c’est le principe
+même d’un vœu collectif.
+
 ## Comportement de repli
 
 Si le canal choisi n’est pas configuré, ou si l’envoi échoue, BONANA ne bloque
