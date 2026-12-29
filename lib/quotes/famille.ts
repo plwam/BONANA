@@ -49,4 +49,16 @@ export const quotesFamille: Quote[] = [
     author: "Maison BONANA",
     tone: "famille",
   },
+  {
+    id: "famille-09",
+    text: "Grandir, c’est réaliser que nos parents aussi apprenaient.",
+    author: "Maison BONANA",
+    tone: "famille",
+  },
+  {
+    id: "famille-10",
+    text: "Que la table reste longue, les assiettes pleines et les cœurs légers.",
+    author: "Maison BONANA",
+    tone: "famille",
+  },
 ];
