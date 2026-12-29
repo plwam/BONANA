@@ -10,7 +10,7 @@ import type { DeliveryChannel, ValidationErrors } from "@/lib/wish";
 import FieldError from "@/components/composer/FieldError";
 
 const channels = [
-  { id: "link", label: "Lien unique", icon: Link2 },
+  { id: "link", label: "Lien public", icon: Link2 },
   { id: "whatsapp", label: "WhatsApp", icon: MessageCircle },
   { id: "email", label: "E-mail", icon: Mail },
 ] as const;
@@ -89,8 +89,9 @@ export default function DeliveryField({
           <p className="bn-delivery-note">
             <Link2 size={18} aria-hidden="true" />
             <span>
-              <strong>Le plus discret.</strong> Un seul lien contient votre vœu. Copiez-le et
-              partagez-le où vous voulez : WhatsApp, SMS, réseaux, e-mail…
+              <strong>Pour une personne ou tout un groupe.</strong> Un seul lien contient votre
+              vœu : toute personne qui le reçoit peut l’ouvrir, autant de fois qu’elle le souhaite.
+              Idéal pour un groupe WhatsApp, la famille ou les amis.
             </span>
           </p>
         ) : null}

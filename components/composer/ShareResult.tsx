@@ -34,6 +34,8 @@ export interface WishResult {
   whatsappUrl: string | null;
   mailtoUrl: string | null;
   shareText: string;
+  /** Vœu collectif : le lien public peut être partagé à tout un groupe. */
+  isPublic: boolean;
   delivery: WishDeliveryState;
 }
 
@@ -96,7 +98,7 @@ export default function ShareResult({
   async function handleNativeShare() {
     try {
       await navigator.share({
-        title: "Un vœu BONANA pour toi",
+        title: result.isPublic ? "Un vœu BONANA pour tout le groupe" : "Un vœu BONANA pour toi",
         text: result.shareText,
         url: result.url,
       });
@@ -108,7 +110,11 @@ export default function ShareResult({
     }
   }
 
-  const previewLabel = recipient.trim() ? `Aperçu du vœu pour ${recipient.trim()}` : "Aperçu du vœu";
+  const previewLabel = result.isPublic
+    ? "Aperçu du vœu public"
+    : recipient.trim()
+      ? `Aperçu du vœu pour ${recipient.trim()}`
+      : "Aperçu du vœu";
   const { delivery } = result;
   const sentAnonymously = delivery.attempted && delivery.sent;
   const sendFailed = delivery.attempted && !delivery.sent;
@@ -123,6 +129,10 @@ export default function ShareResult({
     <>
       Le lien est prêt, <span className="ital">même si l’envoi a échoué.</span>
     </>
+  ) : result.isPublic ? (
+    <>
+      Votre lien public est prêt <span className="ital">à circuler.</span>
+    </>
   ) : (
     <>
       Votre lien est prêt <span className="ital">à s’envoler.</span>
@@ -134,11 +144,13 @@ export default function ShareResult({
     : sendFailed
       ? delivery.error ??
         "L’envoi anonyme n’a pas abouti. Réessayez, ou utilisez les boutons ci-dessous pour envoyer le lien vous-même."
-      : result.channel === "whatsapp"
-        ? "WhatsApp s’ouvre avec le message et le lien. Vous pouvez aussi copier le lien ci-dessous."
-        : result.channel === "email"
-          ? "Votre messagerie s’ouvre avec l’objet et le texte prêts à envoyer. Le lien reste disponible ici."
-          : "Un seul lien contient votre vœu. Copiez-le et partagez-le par le canal de votre choix.";
+      : result.isPublic
+        ? `Partagez ce lien ${cleanRecipient ? `dans « ${cleanRecipient} »` : "dans votre groupe WhatsApp"} : chaque membre qui clique découvre le vœu, autant de fois qu’il le souhaite. WhatsApp s’ouvre avec le message déjà rédigé, il ne reste qu’à choisir le groupe.`
+        : result.channel === "whatsapp"
+          ? "WhatsApp s’ouvre avec le message et le lien. Vous pouvez aussi copier le lien ci-dessous."
+          : result.channel === "email"
+            ? "Votre messagerie s’ouvre avec l’objet et le texte prêts à envoyer. Le lien reste disponible ici."
+            : "Un seul lien contient votre vœu. Copiez-le et partagez-le par le canal de votre choix.";
 
   return (
     <div
@@ -170,7 +182,7 @@ export default function ShareResult({
 
       <div className="bn-result-link">
         <label htmlFor="wish-result-url" className="bn-visually-hidden">
-          Lien unique du vœu
+          {result.isPublic ? "Lien public du vœu" : "Lien unique du vœu"}
         </label>
         <input
           id="wish-result-url"
@@ -244,10 +256,13 @@ export default function ShareResult({
             href={buildWhatsAppShareUrl(result.shareText)}
             target="_blank"
             rel="noopener noreferrer"
-            className="bn-btn bn-btn--ghost bn-btn--sm"
+            className={`bn-btn bn-btn--sm ${
+              result.isPublic ? "bn-btn--accent" : "bn-btn--ghost"
+            }`}
           >
             <MessageCircle size={15} aria-hidden="true" />
-            WhatsApp
+            {result.isPublic ? "Partager dans WhatsApp" : "WhatsApp"}
+            {result.isPublic ? <ArrowUpRight size={14} aria-hidden="true" /> : null}
           </a>
         ) : null}
 
@@ -310,7 +325,9 @@ export default function ShareResult({
         <span aria-hidden="true">✦</span>
         {sentAnonymously
           ? "Envoi anonyme assuré par BONANA : le destinataire n’a reçu que le lien, et aucune donnée n’est conservée sur nos serveurs."
-          : "Ce lien est autoportant : aucune donnée n’est stockée sur nos serveurs. Ne le partagez qu’avec la personne concernée."}
+          : result.isPublic
+            ? "Ce lien est public : toute personne qui le possède peut ouvrir le vœu. Il n’est pas référencé sur les moteurs de recherche et aucune donnée n’est stockée sur nos serveurs."
+            : "Ce lien est autoportant : aucune donnée n’est stockée sur nos serveurs. Ne le partagez qu’avec la personne concernée."}
       </p>
     </div>
   );

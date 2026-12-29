@@ -137,6 +137,8 @@ export default function WishComposer({
     return () => window.removeEventListener(FILL_MESSAGE_EVENT, onFillMessage);
   }, []);
 
+  const isPublic = relation === "groupe";
+
   const draft: WishDraft = useMemo(
     () => ({
       relation,
@@ -156,6 +158,16 @@ export default function WishComposer({
 
   function handleRelationChange(next: RelationId) {
     setRelation(next);
+    if (next === "groupe") {
+      setChannel("link");
+      setErrors((current) => ({
+        ...current,
+        relation: undefined,
+        phone: undefined,
+        email: undefined,
+      }));
+      return;
+    }
     clearError("relation");
   }
 
@@ -242,6 +254,7 @@ export default function WishComposer({
       sender: anonymous ? null : sender.trim(),
       anonymous,
       recipient: recipient.trim() || null,
+      isPublic,
       message: cleanMessage(message),
     };
     const shareText = buildInvitationText(identity, url);
@@ -263,7 +276,16 @@ export default function WishComposer({
       setSending(true);
       const deliveryState = await requestAnonymousSend();
       setSending(false);
-      setResult({ token, url, channel, whatsappUrl, mailtoUrl, shareText, delivery: deliveryState });
+      setResult({
+        token,
+        url,
+        channel,
+        whatsappUrl,
+        mailtoUrl,
+        shareText,
+        isPublic,
+        delivery: deliveryState,
+      });
       return;
     }
 
@@ -274,6 +296,7 @@ export default function WishComposer({
       whatsappUrl,
       mailtoUrl,
       shareText,
+      isPublic,
       delivery: { attempted: false, sent: false },
     });
 
@@ -384,7 +407,11 @@ export default function WishComposer({
                   <StepHeader
                     index="01"
                     title="À qui pensez-vous ?"
-                    hint="Choisissez le lien qui vous unit. Le ton de la page s’y adaptera."
+                    hint={
+                      isPublic
+                        ? "Un groupe, une équipe, une bande d’amis : chaque membre pourra ouvrir le même vœu."
+                        : "Choisissez le lien qui vous unit. Le ton de la page s’y adaptera."
+                    }
                   />
                   <RelationPicker
                     value={relation}
@@ -464,9 +491,11 @@ export default function WishComposer({
                     index="05"
                     title="Comment l’envoyer ?"
                     hint={
-                      delivery.whatsapp || delivery.email
-                        ? "Un lien unique, ou un envoi anonyme par WhatsApp ou par e-mail."
-                        : "Un lien unique, un message WhatsApp ou un e-mail déjà rédigé."
+                      isPublic
+                        ? "Gardez « Lien public » : partagez-le dans votre groupe WhatsApp, chaque membre pourra cliquer."
+                        : delivery.whatsapp || delivery.email
+                          ? "Un lien unique, ou un envoi anonyme par WhatsApp ou par e-mail."
+                          : "Un lien unique, un message WhatsApp ou un e-mail déjà rédigé."
                     }
                   />
                   <DeliveryField
@@ -512,7 +541,9 @@ export default function WishComposer({
                             ? delivery.email
                               ? "Envoyer anonymement"
                               : "Préparer l’e-mail"
-                            : "Créer mon lien de vœu"}
+                            : isPublic
+                              ? "Créer mon lien public"
+                              : "Créer mon lien de vœu"}
                         <ArrowUpRight size={17} aria-hidden="true" />
                       </>
                     )}

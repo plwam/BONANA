@@ -6,6 +6,7 @@ import {
   Heart,
   HeartHandshake,
   Home,
+  Share2,
   Sparkles,
   Star,
   Sun,
@@ -41,12 +42,13 @@ export default function RelationPicker({
   onRelationChange,
   onRecipientChange,
 }: RelationPickerProps) {
+  const isGroup = value === "groupe";
   return (
     <>
       <div
         className="bn-rel-grid"
         role="radiogroup"
-        aria-label="Lien avec le destinataire"
+        aria-label="Lien avec la personne ou le groupe"
         aria-describedby={errors.relation ? "wish-relation-error" : undefined}
       >
         {relations.map((relation) => {
@@ -74,9 +76,19 @@ export default function RelationPicker({
       </div>
       <FieldError id="wish-relation-error" message={errors.relation} />
 
+      {isGroup ? (
+        <p className="bn-group-note">
+          <Share2 size={16} aria-hidden="true" />
+          <span>
+            <strong>Vœu public pour un groupe.</strong> À l’étape 5, gardez « Lien public » :
+            partagez-le dans votre groupe WhatsApp et chaque membre pourra ouvrir le vœu.
+          </span>
+        </p>
+      ) : null}
+
       <div className="bn-field bn-field--recipient">
         <label htmlFor="wish-recipient" className="bn-field-label">
-          <span>Son prénom</span>
+          <span>{isGroup ? "Nom du groupe" : "Son prénom"}</span>
           <span className="bn-optional">Facultatif</span>
         </label>
         <input
@@ -86,14 +98,16 @@ export default function RelationPicker({
           className="bn-input"
           value={recipient}
           onChange={(event) => onRecipientChange(event.target.value)}
-          placeholder="Awa"
+          placeholder={isGroup ? "Les amis du quartier" : "Awa"}
           maxLength={40}
           autoComplete="off"
           aria-invalid={Boolean(errors.recipient)}
           aria-describedby={errors.recipient ? "wish-recipient-error" : "wish-recipient-hint"}
         />
         <p className="bn-field-hint" id="wish-recipient-hint">
-          Pour personnaliser l’en-tête : « Pour Awa, ».
+          {isGroup
+            ? "Pour personnaliser l’en-tête : « Pour Les amis du quartier, ». Laissez vide pour « À vous tous, »."
+            : "Pour personnaliser l’en-tête : « Pour Awa, »."}
         </p>
         <FieldError id="wish-recipient-error" message={errors.recipient} />
       </div>

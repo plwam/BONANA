@@ -76,6 +76,9 @@ export default function WishPreview({
         <p className="bn-preview-dative">
           {cleanRecipient ? `Pour ${cleanRecipient},` : relationInfo ? relationInfo.dative : "À vous,"}
         </p>
+        {relation === "groupe" ? (
+          <span className="bn-preview-public">Vœu collectif · lien public</span>
+        ) : null}
       </div>
 
       <p
