@@ -3020,25 +3020,6 @@ a {
   line-height: 1.75;
 }
 
-.bn-footer-github {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding-bottom: 4px;
-  border-bottom: 1px solid rgb(230 197 142 / 0.4);
-  color: #e6c58e;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.bn-footer-github:hover {
-  border-color: #fff8f1;
-  color: #fff8f1;
-}
-
 .bn-footer-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5344,31 +5325,6 @@ a {
   font-size: 0.62rem;
 }
 
-.bn-legal-contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 1.5rem;
-  margin-top: 1rem;
-  padding: 1.4rem;
-  border: 1px solid var(--rule-strong);
-  background: var(--paper-2);
-}
-
-.bn-legal-contact strong {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.bn-legal-contact p {
-  margin: 0;
-  font-size: 0.86rem;
-}
-
 .bn-legal-foot {
   border-top: 1px solid var(--rule);
 }
@@ -5432,11 +5388,6 @@ a {
   .bn-legal-top-actions {
     width: 100%;
     justify-content: space-between;
-  }
-
-  .bn-legal-contact {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
 

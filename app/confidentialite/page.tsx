@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { privacy } from "@/lib/privacy";
@@ -75,21 +75,6 @@ export default function ConfidentialitePage() {
                 </section>
               ))}
 
-              <div className="bn-legal-contact">
-                <div>
-                  <strong>Une question, une remarque ?</strong>
-                  <p>Le projet est ouvert : les échanges se font publiquement sur GitHub.</p>
-                </div>
-                <a
-                  href={privacy.contact.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bn-btn bn-btn--accent bn-btn--sm"
-                >
-                  {privacy.contact.label}
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              </div>
             </article>
           </div>
         </main>

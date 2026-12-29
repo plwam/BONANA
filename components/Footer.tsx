@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import Logo from "@/components/Logo";
 import { footer } from "@/lib/footer";
 
@@ -11,15 +11,6 @@ export default function Footer() {
           <div className="bn-footer-brand">
             <Logo href="#top" />
             <p>{footer.note}</p>
-            <a
-              href={footer.github.href}
-              className="bn-footer-github"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {footer.github.label}
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
           </div>
 
           <nav className="bn-footer-cols" aria-label="Liens de pied de page">

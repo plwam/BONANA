@@ -28,7 +28,6 @@ export function organizationJsonLd() {
       width: 512,
       height: 512,
     },
-    sameAs: ["https://github.com/plwam/BONANA"],
   };
 }
 

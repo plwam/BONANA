@@ -58,12 +58,8 @@ export const privacy = {
       title: "Vos choix, vos droits",
       paragraphs: [
         "Comme aucune donnée personnelle n’est conservée par BONANA, il n’y a rien à exporter ni à supprimer côté serveur. Vous maîtrisez le lien que vous créez : une fois supprimé de votre côté, il n’existe plus que chez les personnes à qui vous l’avez transmis.",
-        "Pour toute question sur cette page ou pour signaler un problème, vous pouvez ouvrir une discussion publique sur le dépôt du projet.",
+        "Cette page décrit l’intégralité du traitement réalisé par BONANA. Pour effacer les éléments conservés sur votre appareil, supprimez le stockage local du site dans les réglages de votre navigateur.",
       ],
     },
   ] satisfies PrivacySection[],
-  contact: {
-    label: "Ouvrir une discussion sur GitHub",
-    href: "https://github.com/plwam/BONANA/issues",
-  },
 };
