@@ -19,7 +19,11 @@ export const faq = {
     },
     {
       q: "Mes données sont-elles stockées ?",
-      a: "Non. Le message, les prénoms et l’écrin sont encodés dans le lien lui-même. Rien n’est enregistré dans une base de données. Gardez simplement votre lien précieux : toute personne qui le possède peut ouvrir le vœu.",
+      a: "Non. Le message, les prénoms et l’écrin sont encodés dans le lien lui-même. Rien n’est enregistré dans une base de données. Si vous choisissez l’envoi anonyme par WhatsApp ou par e-mail, le numéro ou l’adresse du destinataire sert uniquement à remettre le lien, puis il est oublié.",
+    },
+    {
+      q: "Le destinataire voit-il mon numéro ou mon adresse e-mail ?",
+      a: "Non. Pour l’envoi anonyme, BONANA expédie lui-même le lien depuis ses propres comptes WhatsApp et e-mail : le destinataire reçoit un message signé BONANA qui ne contient que le lien du vœu. Ni votre numéro, ni votre adresse e-mail, ni votre nom (si vous avez choisi « Rester anonyme ») ne lui sont communiqués.",
     },
     {
       q: "BONANA est-il gratuit ?",
@@ -27,11 +31,11 @@ export const faq = {
     },
     {
       q: "Comment envoyer mon vœu par WhatsApp ?",
-      a: "Choisissez l’onglet WhatsApp, saisissez le numéro du destinataire avec l’indicatif pays (par exemple +243 812 345 678), puis cliquez sur « Envoyer sur WhatsApp ». WhatsApp s’ouvre avec votre vœu et son lien prêts à partir. Vous pouvez aussi copier le lien pour l’envoyer vous-même.",
+      a: "Choisissez l’onglet WhatsApp et saisissez le numéro du destinataire avec l’indicatif pays (par exemple +226 70 00 00 00). BONANA envoie alors le lien de façon anonyme depuis son propre compte WhatsApp : vous n’avez rien d’autre à faire. Si l’envoi direct n’est pas disponible sur votre installation, WhatsApp s’ouvre avec votre vœu et son lien prêts à partir. Vous pouvez aussi copier le lien pour l’envoyer vous-même.",
     },
     {
       q: "Comment envoyer mon vœu par e-mail ?",
-      a: "Choisissez l’onglet E-mail, entrez l’adresse du destinataire puis cliquez sur « Ouvrir mon e-mail ». Votre messagerie s’ouvre avec l’objet et le texte déjà rédigés, lien compris. Il ne reste qu’à appuyer sur Envoyer. Le lien est également copié pour vous permettre de le partager autrement.",
+      a: "Choisissez l’onglet E-mail, entrez l’adresse du destinataire puis validez : BONANA expédie un e-mail anonyme depuis sa propre adresse, avec le lien du vœu et rien d’autre. Votre adresse n’est jamais montrée. Si l’envoi direct n’est pas disponible, votre messagerie s’ouvre avec l’objet et le texte déjà rédigés, lien compris.",
     },
     {
       q: "Le lien expire-t-il ?",
