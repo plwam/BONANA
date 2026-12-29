@@ -4,9 +4,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
-
-const STORAGE_KEY = "bonana-theme";
-const CHANGE_EVENT = "bonana-theme-change";
+import { THEME_CHANGE_EVENT, THEME_STORAGE_KEY } from "@/lib/theme";
 
 function applyTheme(dark: boolean) {
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
@@ -15,15 +13,15 @@ function applyTheme(dark: boolean) {
 
 function subscribe(onChange: () => void) {
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== STORAGE_KEY || !event.newValue) return;
+    if (event.key !== THEME_STORAGE_KEY || !event.newValue) return;
     applyTheme(event.newValue === "dark");
     onChange();
   };
   window.addEventListener("storage", onStorage);
-  window.addEventListener(CHANGE_EVENT, onChange);
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
   return () => {
     window.removeEventListener("storage", onStorage);
-    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener(THEME_CHANGE_EVENT, onChange);
   };
 }
 
@@ -38,11 +36,11 @@ export default function ThemeToggle() {
     const next = !getSnapshot();
     applyTheme(next);
     try {
-      localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
+      localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
     } catch {
       /* stockage indisponible : la préférence reste valable pour la session */
     }
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   }, []);
 
   return (
