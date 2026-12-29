@@ -3,16 +3,17 @@
 // Bibliothèque de citations : onglets par ton, citation vedette, grille de
 // citations à copier en un clic pour les glisser dans un vœu ou un message.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowUpRight, Check, Copy, Feather } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Feather, Shuffle } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import { copyToClipboard } from "@/lib/clipboard";
 import { requestMessageFill } from "@/lib/events";
-import { getQuotesByTone, quoteTones } from "@/lib/quotes";
+import { getQuotesByTone, pickRandomQuote, quoteTones } from "@/lib/quotes";
 import type { ToneId } from "@/lib/wish";
 
 export default function QuoteLibrary() {
   const [tone, setTone] = useState<ToneId>("amour");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [featuredId, setFeaturedId] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -24,8 +25,13 @@ export default function QuoteLibrary() {
 
   const activeTone = quoteTones.find((item) => item.id === tone) ?? quoteTones[0];
   const list = getQuotesByTone(tone);
-  const featured = list[0];
-  const rest = list.slice(1);
+  const featured = list.find((quote) => quote.id === featuredId) ?? list[0];
+  const featuredPosition = list.findIndex((quote) => quote.id === featured.id) + 1;
+  const rest = list.filter((quote) => quote.id !== featured.id);
+
+  function handleShuffle() {
+    setFeaturedId(pickRandomQuote(tone, featured.id).id);
+  }
 
   async function handleCopy(id: string, text: string, author: string) {
     const ok = await copyToClipboard(`« ${text} » — ${author}`);
@@ -103,7 +109,8 @@ export default function QuoteLibrary() {
               <footer>
                 <cite>{featured.author}</cite>
                 <span>
-                  01 / {String(list.length).padStart(2, "0")} · {activeTone.description}
+                  {String(featuredPosition).padStart(2, "0")} / {String(list.length).padStart(2, "0")} ·{" "}
+                  {activeTone.description}
                 </span>
               </footer>
               <div className="bn-quote-featured-actions">
@@ -132,7 +139,21 @@ export default function QuoteLibrary() {
                   Utiliser dans mon vœu
                   <Feather size={15} aria-hidden="true" />
                 </a>
+                {list.length > 1 ? (
+                  <button
+                    type="button"
+                    className="bn-btn bn-btn--sm bn-btn--ghost bn-quote-shuffle"
+                    onClick={handleShuffle}
+                    aria-label="Afficher une autre citation au hasard"
+                  >
+                    Une autre
+                    <Shuffle size={14} aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
+              <span className="bn-visually-hidden" role="status" aria-live="polite">
+                {copiedId === featured.id ? "Citation copiée dans le presse-papiers." : ""}
+              </span>
             </div>
           </blockquote>
 
