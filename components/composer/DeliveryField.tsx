@@ -1,9 +1,11 @@
 "use client";
 
 // Étape 05 — l'envoi : lien unique, WhatsApp ou e-mail, avec coordonnées
-// demandées uniquement pour le canal sélectionné.
+// demandées uniquement pour le canal sélectionné. Quand le service est actif,
+// BONANA expédie lui-même le lien de façon anonyme.
 import type { KeyboardEvent } from "react";
-import { Link2, Mail, MessageCircle } from "lucide-react";
+import { Link2, Mail, MessageCircle, ShieldCheck } from "lucide-react";
+import type { DeliveryCapabilities } from "@/lib/delivery";
 import type { DeliveryChannel, ValidationErrors } from "@/lib/wish";
 import FieldError from "@/components/composer/FieldError";
 
@@ -18,6 +20,7 @@ interface DeliveryFieldProps {
   phone: string;
   email: string;
   errors: Pick<ValidationErrors, "phone" | "email">;
+  delivery: DeliveryCapabilities;
   onChannelChange: (channel: DeliveryChannel) => void;
   onPhoneChange: (value: string) => void;
   onEmailChange: (value: string) => void;
@@ -28,6 +31,7 @@ export default function DeliveryField({
   phone,
   email,
   errors,
+  delivery,
   onChannelChange,
   onPhoneChange,
   onEmailChange,
@@ -64,6 +68,12 @@ export default function DeliveryField({
             >
               <Icon size={15} aria-hidden="true" />
               {item.label}
+              {item.id !== "link" && delivery[item.id] ? (
+                <span className="bn-channel-anon" title="Envoi anonyme par BONANA">
+                  <ShieldCheck size={12} aria-hidden="true" />
+                  <span className="bn-visually-hidden">Envoi anonyme</span>
+                </span>
+              ) : null}
             </button>
           );
         })}
@@ -89,7 +99,9 @@ export default function DeliveryField({
           <div className="bn-field">
             <label htmlFor="wish-phone" className="bn-field-label">
               <span>Numéro WhatsApp du destinataire</span>
-              <span className="bn-optional">Avec indicatif pays</span>
+              <span className="bn-optional">
+                {delivery.whatsapp ? "Envoi anonyme" : "Avec indicatif pays"}
+              </span>
             </label>
             <input
               id="wish-phone"
@@ -105,7 +117,9 @@ export default function DeliveryField({
               aria-describedby={errors.phone ? "wish-phone-error" : "wish-phone-hint"}
             />
             <p className="bn-field-hint" id="wish-phone-hint">
-              WhatsApp s’ouvrira avec votre vœu et son lien prêts à envoyer.
+              {delivery.whatsapp
+                ? "BONANA envoie le lien depuis son propre compte WhatsApp. Le destinataire ne voit ni votre numéro ni votre nom : uniquement le lien du vœu."
+                : "WhatsApp s’ouvrira avec votre vœu et son lien prêts à envoyer."}
             </p>
             <FieldError id="wish-phone-error" message={errors.phone} />
           </div>
@@ -115,7 +129,9 @@ export default function DeliveryField({
           <div className="bn-field">
             <label htmlFor="wish-email" className="bn-field-label">
               <span>Adresse e-mail du destinataire</span>
-              <span className="bn-optional">Réponse directe</span>
+              <span className="bn-optional">
+                {delivery.email ? "Envoi anonyme" : "Message prérempli"}
+              </span>
             </label>
             <input
               id="wish-email"
@@ -131,7 +147,9 @@ export default function DeliveryField({
               aria-describedby={errors.email ? "wish-email-error" : "wish-email-hint"}
             />
             <p className="bn-field-hint" id="wish-email-hint">
-              Votre messagerie s’ouvrira avec l’objet et le texte déjà rédigés.
+              {delivery.email
+                ? "BONANA envoie un e-mail depuis sa propre adresse. Votre adresse n’est jamais montrée au destinataire : il reçoit uniquement le lien du vœu."
+                : "Votre messagerie s’ouvrira avec l’objet et le texte déjà rédigés."}
             </p>
             <FieldError id="wish-email-error" message={errors.email} />
           </div>
