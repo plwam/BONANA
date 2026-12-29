@@ -1,5 +1,5 @@
-import { faq } from "@/lib/faq";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_SHORT_DESCRIPTION, SITE_URL } from "@/lib/seo";
+import { faq } from "./faq.ts";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_SHORT_DESCRIPTION, SITE_URL } from "./seo.ts";
 
 // Données structurées JSON-LD de la page d'accueil : site, organisation,
 // application web et questions fréquentes.

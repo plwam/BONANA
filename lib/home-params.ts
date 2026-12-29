@@ -3,7 +3,7 @@ import {
   isRelationId,
   type EditionId,
   type RelationId,
-} from "@/lib/wish";
+} from "./wish.ts";
 
 export interface HomeParams {
   relation: RelationId | "";

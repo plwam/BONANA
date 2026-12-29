@@ -1,4 +1,4 @@
-import { encodeWish, type EditionId, type WishInput } from "@/lib/wish";
+import { encodeWish, type EditionId, type WishInput } from "./wish.ts";
 
 // Exemples de vœux, un par écrin : ils alimentent le lien « Voir un exemple »
 // des cartes éditions et servent de vitrine sans aucune donnée serveur.

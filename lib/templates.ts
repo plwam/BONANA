@@ -1,5 +1,5 @@
 import type { RelationId } from "@/lib/wish";
-import { getRelation } from "@/lib/relations";
+import { getRelation } from "./relations.ts";
 
 export interface WishTemplate {
   id: string;

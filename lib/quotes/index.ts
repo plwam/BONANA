@@ -1,11 +1,11 @@
 import type { ToneId } from "@/lib/wish";
-import type { Quote, QuoteTone } from "@/lib/quotes/types";
-import { quotesAmour } from "@/lib/quotes/amour";
-import { quotesMotivation } from "@/lib/quotes/motivation";
-import { quotesAmitie } from "@/lib/quotes/amitie";
-import { quotesFamille } from "@/lib/quotes/famille";
+import type { Quote, QuoteTone } from "./types.ts";
+import { quotesAmour } from "./amour.ts";
+import { quotesMotivation } from "./motivation.ts";
+import { quotesAmitie } from "./amitie.ts";
+import { quotesFamille } from "./famille.ts";
 
-export type { Quote, QuoteTone } from "@/lib/quotes/types";
+export type { Quote, QuoteTone } from "./types.ts";
 
 export const quoteTones: QuoteTone[] = [
   {
@@ -47,4 +47,26 @@ export function getQuotesByTone(tone: ToneId): Quote[] {
 
 export function getTone(tone: ToneId): QuoteTone {
   return quoteTones.find((item) => item.id === tone) ?? quoteTones[0];
+}
+
+/**
+ * Tire une citation au hasard dans un ton donné. `excludeId` permet d'éviter
+ * de retomber sur la citation déjà affichée ; `random` est injectable pour
+ * les tests (valeur dans [0, 1)).
+ */
+export function pickRandomQuote(
+  tone: ToneId,
+  excludeId?: string | null,
+  random: () => number = Math.random,
+): Quote {
+  const all = getQuotesByTone(tone);
+  if (all.length === 0) {
+    return quotes[0];
+  }
+  const pool = excludeId ? all.filter((quote) => quote.id !== excludeId) : all;
+  const candidates = pool.length > 0 ? pool : all;
+  const raw = Number(random());
+  if (!Number.isFinite(raw)) return candidates[0];
+  const index = Math.min(candidates.length - 1, Math.max(0, Math.floor(raw * candidates.length)));
+  return candidates[index];
 }
