@@ -12,6 +12,7 @@ import Ritual from "@/components/Ritual";
 import Testimonials from "@/components/Testimonials";
 import WishComposer from "@/components/WishComposer";
 import { parseHomeParams } from "@/lib/home-params";
+import { buildHomeJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { todayIso } from "@/lib/wish";
 
 interface HomeProps {
@@ -23,6 +24,10 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildHomeJsonLd()) }}
+      />
       <Pointer />
       <div className="bn">
         <a className="bn-skip" href="#contenu">
