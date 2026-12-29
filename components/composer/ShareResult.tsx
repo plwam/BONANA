@@ -15,7 +15,7 @@ import {
   Share2,
 } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
-import type { DeliveryChannel } from "@/lib/wish";
+import { buildWhatsAppShareUrl, type DeliveryChannel } from "@/lib/wish";
 
 export interface WishResult {
   token: string;
@@ -194,6 +194,18 @@ export default function ShareResult({
             <Mail size={15} aria-hidden="true" />
             Ouvrir l’e-mail
             <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        ) : null}
+
+        {result.channel !== "whatsapp" ? (
+          <a
+            href={buildWhatsAppShareUrl(result.shareText)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bn-btn bn-btn--ghost bn-btn--sm"
+          >
+            <MessageCircle size={15} aria-hidden="true" />
+            WhatsApp
           </a>
         ) : null}
 
