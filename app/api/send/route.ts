@@ -122,7 +122,12 @@ export async function POST(request: Request) {
       "rate_limited",
       "Trop d’envois en peu de temps. Réessayez dans un instant ou copiez votre lien.",
       429,
-      { "Retry-After": String(burst.retryAfterSeconds) },
+      {
+        "Retry-After": String(burst.retryAfterSeconds),
+        "X-RateLimit-Limit": String(BURST_LIMIT),
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Window": String(MINUTE / 1000),
+      },
     );
   }
   const sustained = consumeRateLimit(sustainedStore, ip, SUSTAINED_LIMIT, TEN_MINUTES);
@@ -131,9 +136,19 @@ export async function POST(request: Request) {
       "rate_limited",
       "Trop d’envois en peu de temps. Réessayez dans quelques minutes ou copiez votre lien.",
       429,
-      { "Retry-After": String(sustained.retryAfterSeconds) },
+      {
+        "Retry-After": String(sustained.retryAfterSeconds),
+        "X-RateLimit-Limit": String(SUSTAINED_LIMIT),
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Window": String(TEN_MINUTES / 1000),
+      },
     );
   }
+  const rateHeaders = {
+    "X-RateLimit-Limit": String(SUSTAINED_LIMIT),
+    "X-RateLimit-Remaining": String(sustained.remaining),
+    "X-RateLimit-Window": String(TEN_MINUTES / 1000),
+  };
 
   if (burstStore.size > 500) pruneRateLimitStore(burstStore, MINUTE);
   if (sustainedStore.size > 500) pruneRateLimitStore(sustainedStore, TEN_MINUTES);
@@ -148,7 +163,7 @@ export async function POST(request: Request) {
   const parsed = parseSendRequest(payload);
   if (!parsed.ok) {
     const status = parsed.code === "honeypot" ? 400 : parsed.code === "invalid_payload" ? 400 : 422;
-    return fail(parsed.code, parsed.error, status);
+    return fail(parsed.code, parsed.error, status, rateHeaders);
   }
 
   const { channel, to, token } = parsed.value;
@@ -160,6 +175,7 @@ export async function POST(request: Request) {
         ? "L’envoi anonyme WhatsApp n’est pas encore activé sur cette installation."
         : "L’envoi anonyme d’e-mails n’est pas encore activé sur cette installation.",
       503,
+      rateHeaders,
     );
   }
 
@@ -169,6 +185,7 @@ export async function POST(request: Request) {
       "global_limit",
       "La maison a beaucoup de vœux à livrer aujourd’hui. Réessayez demain ou copiez votre lien.",
       503,
+      rateHeaders,
     );
   }
 
@@ -190,8 +207,9 @@ export async function POST(request: Request) {
       "provider_error",
       result.error ?? "L’envoi a échoué. Réessayez ou copiez votre lien.",
       502,
+      rateHeaders,
     );
   }
 
-  return respond({ ok: true, channel, provider: result.provider });
+  return respond({ ok: true, channel, provider: result.provider }, 200, rateHeaders);
 }
