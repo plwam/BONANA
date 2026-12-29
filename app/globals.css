@@ -2039,8 +2039,23 @@ a {
   line-height: 1.5;
 }
 
-.bn-quote-copy-main {
+.bn-quote-featured-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
   margin-top: 26px;
+}
+
+.bn-quote-use-main {
+  border-color: rgb(255 248 241 / 0.35);
+  color: #f8f1e8;
+}
+
+.bn-quote-use-main:hover {
+  border-color: #e6c58e;
+  background: #e6c58e;
+  color: #17120f;
 }
 
 .bn-quote-grid {
@@ -2130,6 +2145,16 @@ a {
     background 0.2s,
     color 0.2s,
     border-color 0.2s;
+}
+
+.bn-quote-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bn-quote-card-use {
+  padding-inline: 0.5rem;
 }
 
 .bn-quote-card-copy:hover {
