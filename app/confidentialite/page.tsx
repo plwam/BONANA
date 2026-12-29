@@ -4,18 +4,39 @@ import { ArrowLeft } from "lucide-react";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { privacy } from "@/lib/privacy";
+import { buildPrivacyJsonLd, serializeJsonLd } from "@/lib/structured-data";
+import { SITE_NAME } from "@/lib/seo";
+
+const PRIVACY_DESCRIPTION =
+  "BONANA ne stocke aucun vœu, n’utilise aucun cookie publicitaire et ne pose aucun traqueur. Découvrez comment vos vœux voyagent dans leur lien unique.";
 
 export const metadata: Metadata = {
   title: "Confidentialité",
-  description:
-    "BONANA ne stocke aucun vœu, n’utilise aucun cookie publicitaire et ne pose aucun traqueur. Découvrez comment vos vœux voyagent dans leur lien unique.",
+  description: PRIVACY_DESCRIPTION,
   alternates: { canonical: "/confidentialite" },
+  openGraph: {
+    title: "Confidentialité — BONANA",
+    description: PRIVACY_DESCRIPTION,
+    type: "website",
+    url: "/confidentialite",
+    siteName: SITE_NAME,
+    locale: "fr_FR",
+  },
+  twitter: {
+    card: "summary",
+    title: "Confidentialité — BONANA",
+    description: PRIVACY_DESCRIPTION,
+  },
 };
 
 // Page dédiée à la transparence : les vœux voyagent dans le lien, pas sur nos serveurs.
 export default function ConfidentialitePage() {
   return (
     <div className="bn">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildPrivacyJsonLd()) }}
+      />
       <div className="bn-legal">
         <header className="bn-legal-top">
           <div className="bn-wrap bn-legal-top-inner">
