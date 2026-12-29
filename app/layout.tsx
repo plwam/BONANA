@@ -6,8 +6,10 @@ import {
   SITE_LOCALE,
   SITE_NAME,
   SITE_TITLE,
+  SITE_TWITTER,
   SITE_URL,
 } from "@/lib/seo";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 const bodoni = Bodoni_Moda({
@@ -68,6 +70,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    site: SITE_TWITTER,
+    creator: SITE_TWITTER,
     images: ["/twitter-image"],
   },
   robots: {
@@ -94,10 +98,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Applique le thème enregistré (ou la préférence système) et signale que
-// JavaScript est actif avant le premier rendu, sans flash de mauvaise couleur.
-const themeScript = `(function(){var e=document.documentElement;try{var c=localStorage.getItem("bonana-theme");var d=c?c==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;e.setAttribute("data-theme",d?"dark":"light");e.style.colorScheme=d?"dark":"light";}catch(_){e.setAttribute("data-theme","light");}e.classList.add("bn-js");})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -108,7 +108,7 @@ export default function RootLayout({
       className={`${bodoni.variable} ${manrope.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>
