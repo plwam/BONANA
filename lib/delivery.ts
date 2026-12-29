@@ -230,20 +230,40 @@ export function buildDeliveryUrl(origin: string, token: string): string {
   return buildWishUrl(origin, token);
 }
 
+/** Ne garde qu'une URL http(s) absolue valide, sans slash final. */
+function safeHttpBase(raw: string | undefined): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (!url.hostname) return null;
+    return `${url.origin}${url.pathname.replace(/\/+$/g, "")}`;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Résout l'origine publique à utiliser dans les liens envoyés : le domaine
  * configuré prime, sinon celui de Vercel, sinon l'origine de la requête.
+ * Une valeur mal formée est ignorée pour ne jamais expédier de lien cassé.
  */
 export function resolveDeliveryOrigin(
   requestUrl: string,
   env: Record<string, string | undefined>,
 ): string {
-  const configured = env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/g, "");
+  const configured = safeHttpBase(env.NEXT_PUBLIC_SITE_URL);
   if (configured) return configured;
   const vercel = env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
   if (vercel) {
-    const host = vercel.replace(/^https?:\/\//, "").replace(/\/+$/g, "");
-    return `https://${host}`;
+    const candidate = /^https?:\/\//i.test(vercel)
+      ? vercel
+      : /^[a-z0-9.-]+(?::\d+)?(?:\/.*)?$/i.test(vercel)
+        ? `https://${vercel}`
+        : null;
+    const safe = candidate ? safeHttpBase(candidate) : null;
+    if (safe) return safe;
   }
   return new URL(requestUrl).origin;
 }

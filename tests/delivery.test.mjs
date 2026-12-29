@@ -157,6 +157,27 @@ test("buildDeliveryUrl et resolveDeliveryOrigin choisissent la bonne origine", (
     resolveDeliveryOrigin("http://localhost:3077/api/send", {}),
     "http://localhost:3077",
   );
+  assert.equal(
+    resolveDeliveryOrigin("http://localhost:3077/api/send", {
+      NEXT_PUBLIC_SITE_URL: "https://bonana.test/base/",
+      VERCEL_PROJECT_PRODUCTION_URL: "bonanasky.vercel.app",
+    }),
+    "https://bonana.test/base",
+  );
+  assert.equal(
+    resolveDeliveryOrigin("http://localhost:3077/api/send", {
+      NEXT_PUBLIC_SITE_URL: "javascript:alert(1)",
+      VERCEL_PROJECT_PRODUCTION_URL: "https://bonana-preview.vercel.app/",
+    }),
+    "https://bonana-preview.vercel.app",
+  );
+  assert.equal(
+    resolveDeliveryOrigin("http://localhost:3077/api/send", {
+      NEXT_PUBLIC_SITE_URL: "pas une url",
+      VERCEL_PROJECT_PRODUCTION_URL: "ftp://interdit",
+    }),
+    "http://localhost:3077",
+  );
 });
 
 test("isAllowedOrigin : accepte le même hôte et le domaine configuré, refuse le reste", () => {
