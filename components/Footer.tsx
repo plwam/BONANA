@@ -43,6 +43,13 @@ export default function Footer() {
             {footer.meta.map((item) => (
               <li key={item}>{item}</li>
             ))}
+            {footer.legal.map((item) => (
+              <li key={item.href}>
+                <a href={item.href} className="bn-footer-legal-link">
+                  {item.label}
+                </a>
+              </li>
+            ))}
           </ul>
           <a href="#top" className="bn-footer-top-link">
             Retour en haut
