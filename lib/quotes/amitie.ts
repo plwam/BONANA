@@ -49,4 +49,16 @@ export const quotesAmitie: Quote[] = [
     author: "Maison BONANA",
     tone: "amitie",
   },
+  {
+    id: "amitie-09",
+    text: "Un fou rire partagé vaut tous les remèdes du monde.",
+    author: "Maison BONANA",
+    tone: "amitie",
+  },
+  {
+    id: "amitie-10",
+    text: "Merci d’être la personne que j’appelle quand tout vacille.",
+    author: "Maison BONANA",
+    tone: "amitie",
+  },
 ];
