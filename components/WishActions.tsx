@@ -56,7 +56,7 @@ export default function WishActions() {
   }
 
   return (
-    <div className="wx-actions">
+    <div className="wx-actions" role="group" aria-label="Partager ce vœu">
       <button type="button" className="wx-btn wx-btn--ghost" onClick={handleCopy}>
         {copied ? (
           <>
