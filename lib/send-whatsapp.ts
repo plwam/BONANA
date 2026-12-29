@@ -24,12 +24,24 @@ export type WhatsAppConfig = WhatsAppCloudConfig | WhatsAppGatewayConfig;
 const DEFAULT_API_VERSION = "v21.0";
 const DEFAULT_TEMPLATE_LANG = "fr";
 
+/** Seules les passerelles HTTPS sont acceptées, ou localhost en développement. */
+export function isAllowedGatewayUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:") return true;
+    if (url.protocol !== "http:") return false;
+    return url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
 /** Configuration d'envoi : la passerelle générique prime, sinon l'API Cloud Meta. */
 export function getWhatsAppConfig(
   env: Record<string, string | undefined> = process.env,
 ): WhatsAppConfig | null {
   const gatewayUrl = env.WHATSAPP_GATEWAY_URL?.trim();
-  if (gatewayUrl && /^https:\/\//.test(gatewayUrl)) {
+  if (gatewayUrl && isAllowedGatewayUrl(gatewayUrl)) {
     return {
       mode: "gateway",
       gatewayUrl,

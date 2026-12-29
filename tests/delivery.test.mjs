@@ -368,6 +368,8 @@ test("getWhatsAppConfig : passerelle prioritaire, sinon Cloud, sinon null", () =
   assert.equal(getWhatsAppConfig({ WHATSAPP_TOKEN: "tok" }), null);
   assert.equal(isWhatsAppConfigured({}), false);
   assert.equal(isWhatsAppConfigured({ WHATSAPP_GATEWAY_URL: "http://insecure.example" }), false);
+  assert.equal(isWhatsAppConfigured({ WHATSAPP_GATEWAY_URL: "http://localhost:4099/send" }), true);
+  assert.equal(isWhatsAppConfigured({ WHATSAPP_GATEWAY_URL: "ftp://gateway.example/send" }), false);
   assert.equal(isWhatsAppConfigured({ WHATSAPP_TOKEN: "tok", WHATSAPP_PHONE_NUMBER_ID: "1" }), true);
 });
 
