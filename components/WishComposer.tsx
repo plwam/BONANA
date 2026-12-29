@@ -3,15 +3,19 @@
 // Le composeur de vœux : cinq étapes courtes, un aperçu vivant et un lien
 // unique autoportant. Tout se passe dans le navigateur — rien n'est stocké.
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Loader2, Sparkles } from "lucide-react";
 import EditionField from "@/components/composer/EditionField";
 import DeliveryField from "@/components/composer/DeliveryField";
 import MessageField from "@/components/composer/MessageField";
 import RelationPicker from "@/components/composer/RelationPicker";
-import ShareResult, { type WishResult } from "@/components/composer/ShareResult";
+import ShareResult, {
+  type WishDeliveryState,
+  type WishResult,
+} from "@/components/composer/ShareResult";
 import SignatureFields from "@/components/composer/SignatureFields";
 import StepHeader from "@/components/composer/StepHeader";
 import WishPreview from "@/components/composer/WishPreview";
+import type { DeliveryCapabilities } from "@/lib/delivery";
 import { getEdition } from "@/lib/editions";
 import {
   FILL_MESSAGE_EVENT,
@@ -44,6 +48,7 @@ interface WishComposerProps {
   initialEdition: EditionId;
   fromWish: boolean;
   today: string;
+  delivery: DeliveryCapabilities;
 }
 
 const FIELD_IDS: Record<keyof ValidationErrors, string> = {
@@ -61,6 +66,7 @@ export default function WishComposer({
   initialEdition,
   fromWish,
   today,
+  delivery,
 }: WishComposerProps) {
   const [relation, setRelation] = useState<RelationId | "">(initialRelation);
   const [recipient, setRecipient] = useState("");
@@ -74,6 +80,7 @@ export default function WishComposer({
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [result, setResult] = useState<WishResult | null>(null);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     const onSelectEdition = (event: Event) => {
@@ -132,8 +139,50 @@ export default function WishComposer({
     setErrors((current) => ({ ...current, phone: undefined, email: undefined }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function requestAnonymousSend(): Promise<WishDeliveryState> {
+    const fallbackError =
+      "L’envoi anonyme n’a pas abouti. Réessayez, ou utilisez les boutons pour envoyer le lien vous-même.";
+    try {
+      const response = await fetch("/api/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel,
+          phone,
+          email,
+          relation: draft.relation,
+          edition: draft.edition,
+          message,
+          sender: anonymous ? "" : sender,
+          anonymous,
+          recipient,
+          date: today,
+          website: "",
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { ok?: boolean; provider?: string; error?: string }
+        | null;
+      if (response.ok && data?.ok) {
+        return { attempted: true, sent: true, provider: data.provider };
+      }
+      return {
+        attempted: true,
+        sent: false,
+        error: data?.error ?? fallbackError,
+      };
+    } catch {
+      return {
+        attempted: true,
+        sent: false,
+        error: "Connexion interrompue : l’envoi n’a pas abouti. Réessayez ou copiez votre lien.",
+      };
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sending) return;
     const nextErrors = validateDraft(draft, channel, { phone, email });
     if (hasErrors(nextErrors)) {
       setErrors(nextErrors);
@@ -172,7 +221,29 @@ export default function WishComposer({
         : null;
 
     setErrors({});
-    setResult({ token, url, channel, whatsappUrl, mailtoUrl, shareText });
+
+    // Envoi anonyme par BONANA : le message part du site, sans aucune
+    // coordonnée de l'expéditeur. Sinon, on retombe sur le partage classique.
+    const canSendAnonymously =
+      (channel === "whatsapp" && delivery.whatsapp) || (channel === "email" && delivery.email);
+
+    if (canSendAnonymously) {
+      setSending(true);
+      const deliveryState = await requestAnonymousSend();
+      setSending(false);
+      setResult({ token, url, channel, whatsappUrl, mailtoUrl, shareText, delivery: deliveryState });
+      return;
+    }
+
+    setResult({
+      token,
+      url,
+      channel,
+      whatsappUrl,
+      mailtoUrl,
+      shareText,
+      delivery: { attempted: false, sent: false },
+    });
 
     // Ouvre immédiatement le canal choisi, dans un nouvel onglet pour WhatsApp.
     if (whatsappUrl) {
@@ -184,6 +255,7 @@ export default function WishComposer({
 
   function handleReset() {
     setResult(null);
+    setSending(false);
     setRelation("");
     setRecipient("");
     setMessage("");
@@ -230,7 +302,7 @@ export default function WishComposer({
                 onEdit={() => setResult(null)}
               />
             ) : (
-              <form className="bn-form" onSubmit={handleSubmit} noValidate>
+              <form className="bn-form" onSubmit={handleSubmit} noValidate aria-busy={sending}>
                 <fieldset className="bn-step">
                   <legend className="bn-visually-hidden">Étape 1 — le lien</legend>
                   <StepHeader
@@ -315,13 +387,18 @@ export default function WishComposer({
                   <StepHeader
                     index="05"
                     title="Comment l’envoyer ?"
-                    hint="Un lien unique, un message WhatsApp ou un e-mail déjà rédigé."
+                    hint={
+                      delivery.whatsapp || delivery.email
+                        ? "Un lien unique, ou un envoi anonyme par WhatsApp ou par e-mail."
+                        : "Un lien unique, un message WhatsApp ou un e-mail déjà rédigé."
+                    }
                   />
                   <DeliveryField
                     channel={channel}
                     phone={phone}
                     email={email}
                     errors={errors}
+                    delivery={delivery}
                     onChannelChange={handleChannelChange}
                     onPhoneChange={(value) => {
                       setPhone(value);
@@ -339,13 +416,30 @@ export default function WishComposer({
                     <span aria-hidden="true">✦</span>
                     Aucune inscription, aucun stockage : votre vœu voyage dans le lien.
                   </p>
-                  <button type="submit" className="bn-btn bn-btn--accent bn-form-submit">
-                    {channel === "whatsapp"
-                      ? "Préparer sur WhatsApp"
-                      : channel === "email"
-                        ? "Préparer l’e-mail"
-                        : "Créer mon lien de vœu"}
-                    <ArrowUpRight size={17} aria-hidden="true" />
+                  <button
+                    type="submit"
+                    className="bn-btn bn-btn--accent bn-form-submit"
+                    disabled={sending}
+                  >
+                    {sending ? (
+                      <>
+                        Envoi en cours…
+                        <Loader2 className="bn-spin" size={17} aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        {channel === "whatsapp"
+                          ? delivery.whatsapp
+                            ? "Envoyer anonymement"
+                            : "Préparer sur WhatsApp"
+                          : channel === "email"
+                            ? delivery.email
+                              ? "Envoyer anonymement"
+                              : "Préparer l’e-mail"
+                            : "Créer mon lien de vœu"}
+                        <ArrowUpRight size={17} aria-hidden="true" />
+                      </>
+                    )}
                   </button>
                 </div>
               </form>
