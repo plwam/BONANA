@@ -153,6 +153,9 @@ test("POST expedie un voeu WhatsApp anonyme via la passerelle et signale les ech
         );
         assert.equal(response.status, 200);
         assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+        assert.equal(response.headers.get("x-ratelimit-limit"), "8");
+        assert.equal(response.headers.get("x-ratelimit-remaining"), "7");
+        assert.equal(response.headers.get("x-ratelimit-window"), "600");
         const body = await response.json();
         assert.deepEqual(body, {
           ok: true,
@@ -185,6 +188,48 @@ test("POST expedie un voeu WhatsApp anonyme via la passerelle et signale les ech
   }
 });
 
+test("POST expedie un e-mail anonyme via Brevo", async () => {
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (endpoint, init) => {
+    calls.push({ endpoint, init });
+    return new Response("{}", { status: 201 });
+  };
+  try {
+    await withEnv(
+      {
+        WHATSAPP_GATEWAY_URL: undefined,
+        RESEND_API_KEY: undefined,
+        BREVO_API_KEY: "xkeysib-test",
+        BONANA_MAIL_FROM: "BONANA <voeux@bonana.test>",
+        NEXT_PUBLIC_SITE_URL: "https://bonanasky.vercel.app",
+      },
+      async () => {
+        const response = await POST(
+          postRequest(
+            { ...validWish, channel: "email", email: "awa@exemple.com", phone: "" },
+            { "X-Forwarded-For": "10.10.0.20" },
+          ),
+        );
+        assert.equal(response.status, 200);
+        const body = await response.json();
+        assert.deepEqual(body, { ok: true, channel: "email", provider: "brevo" });
+        assert.equal(calls.length, 1);
+        assert.equal(calls[0].endpoint, "https://api.brevo.com/v3/smtp/email");
+        assert.equal(calls[0].init.headers["api-key"], "xkeysib-test");
+        const sent = JSON.parse(calls[0].init.body);
+        assert.equal(sent.sender.name, "BONANA");
+        assert.equal(sent.sender.email, "voeux@bonana.test");
+        assert.deepEqual(sent.to, [{ email: "awa@exemple.com" }]);
+        assert.ok(sent.htmlContent.includes("https://bonanasky.vercel.app/w/"));
+        assert.equal(sent.htmlContent.includes("Paterne"), false);
+      },
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("POST limite les rafales par IP avec Retry-After", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response("{}", { status: 200 });
@@ -202,6 +247,8 @@ test("POST limite les rafales par IP avec Retry-After", async () => {
           statuses.push(response.status);
           if (response.status === 429) {
             assert.ok(Number(response.headers.get("retry-after")) > 0);
+            assert.equal(response.headers.get("x-ratelimit-remaining"), "0");
+            assert.equal(response.headers.get("x-ratelimit-window"), "60");
             assert.equal((await response.json()).code, "rate_limited");
           }
         }
