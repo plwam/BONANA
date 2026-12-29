@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import {
   buildDeliveryUrl,
   isAllowedOrigin,
@@ -6,15 +5,19 @@ import {
   resolveDeliveryOrigin,
   sendErrorResponse,
   type SendErrorCode,
-} from "@/lib/delivery";
+} from "../../../lib/delivery.ts";
 import {
   consumeDailyQuota,
   consumeRateLimit,
   pruneRateLimitStore,
   type DailyCounter,
-} from "@/lib/rate-limit";
-import { getEmailConfig, isEmailConfigured, sendAnonymousEmail } from "@/lib/send-email";
-import { getWhatsAppConfig, isWhatsAppConfigured, sendAnonymousWhatsApp } from "@/lib/send-whatsapp";
+} from "../../../lib/rate-limit.ts";
+import { getEmailConfig, isEmailConfigured, sendAnonymousEmail } from "../../../lib/send-email.ts";
+import {
+  getWhatsAppConfig,
+  isWhatsAppConfigured,
+  sendAnonymousWhatsApp,
+} from "../../../lib/send-whatsapp.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,8 +50,8 @@ function respond(
   body: unknown,
   status = 200,
   extraHeaders: Record<string, string> = {},
-): NextResponse {
-  return NextResponse.json(body, {
+): Response {
+  return Response.json(body, {
     status,
     headers: {
       "Cache-Control": "no-store",
@@ -62,10 +65,48 @@ function fail(code: SendErrorCode, error: string, status: number, extraHeaders?:
   return respond(sendErrorResponse(code, error), status, extraHeaders);
 }
 
+const ALLOWED_METHODS = "POST, OPTIONS";
+
+function methodNotAllowed() {
+  return respond(
+    { ok: false, code: "method_not_allowed", error: "Utilisez POST pour envoyer un vœu." },
+    405,
+    { Allow: ALLOWED_METHODS },
+  );
+}
+
+/** Réponse CORS-preflight minimale : l'API n'accepte que la même origine. */
+export function OPTIONS() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      Allow: ALLOWED_METHODS,
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+export function GET() {
+  return methodNotAllowed();
+}
+
+export function PUT() {
+  return methodNotAllowed();
+}
+
+export function PATCH() {
+  return methodNotAllowed();
+}
+
+export function DELETE() {
+  return methodNotAllowed();
+}
+
 export async function POST(request: Request) {
   const origin = resolveDeliveryOrigin(request.url, process.env);
 
-  if (!isAllowedOrigin(request.headers.get("origin"), request.headers.get("host"), origin)) {
+  const host = request.headers.get("host") ?? new URL(request.url).host;
+  if (!isAllowedOrigin(request.headers.get("origin"), host, origin)) {
     return fail("forbidden", "Origine non autorisée.", 403);
   }
 
