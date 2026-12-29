@@ -514,6 +514,25 @@ a {
   height: 82px;
 }
 
+.bn-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  display: block;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), #e6c58e);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bn-progress {
+    display: none;
+  }
+}
+
 .bn-header.is-scrolled .bn-header-inner {
   height: 68px;
 }
