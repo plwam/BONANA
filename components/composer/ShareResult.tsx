@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Mail,
   MessageCircle,
+  Pencil,
   RotateCcw,
   Share2,
 } from "lucide-react";
@@ -29,6 +30,7 @@ interface ShareResultProps {
   result: WishResult;
   recipient: string;
   onReset: () => void;
+  onEdit: () => void;
 }
 
 const subscribeNoop = () => () => {};
@@ -37,11 +39,18 @@ function getCanShare() {
   return typeof navigator !== "undefined" && typeof navigator.share === "function";
 }
 
-export default function ShareResult({ result, recipient, onReset }: ShareResultProps) {
+export default function ShareResult({
+  result,
+  recipient,
+  onReset,
+  onEdit,
+}: ShareResultProps) {
   const [copied, setCopied] = useState(false);
+  const [textCopied, setTextCopied] = useState(false);
   const canShare = useSyncExternalStore(subscribeNoop, getCanShare, () => false);
   const [shareDone, setShareDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const textTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,6 +61,7 @@ export default function ShareResult({ result, recipient, onReset }: ShareResultP
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      if (textTimer.current) clearTimeout(textTimer.current);
     },
     [],
   );
@@ -62,6 +72,14 @@ export default function ShareResult({ result, recipient, onReset }: ShareResultP
     setCopied(true);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2400);
+  }
+
+  async function handleCopyText() {
+    const ok = await copyToClipboard(result.shareText);
+    if (!ok) return;
+    setTextCopied(true);
+    if (textTimer.current) clearTimeout(textTimer.current);
+    textTimer.current = setTimeout(() => setTextCopied(false), 2400);
   }
 
   async function handleNativeShare() {
@@ -140,6 +158,24 @@ export default function ShareResult({ result, recipient, onReset }: ShareResultP
       </div>
 
       <div className="bn-result-actions">
+        <button
+          type="button"
+          className="bn-btn bn-btn--ghost bn-btn--sm"
+          onClick={handleCopyText}
+        >
+          {textCopied ? (
+            <>
+              Message copié
+              <Check size={15} aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              Copier le message
+              <Copy size={15} aria-hidden="true" />
+            </>
+          )}
+        </button>
+
         {result.channel === "whatsapp" && result.whatsappUrl ? (
           <a
             href={result.whatsappUrl}
@@ -190,6 +226,11 @@ export default function ShareResult({ result, recipient, onReset }: ShareResultP
           {previewLabel}
           <ExternalLink size={14} aria-hidden="true" />
         </a>
+
+        <button type="button" className="bn-result-edit" onClick={onEdit}>
+          <Pencil size={13} aria-hidden="true" />
+          Modifier mon vœu
+        </button>
 
         <button
           type="button"
