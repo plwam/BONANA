@@ -12,6 +12,7 @@ import ShareResult, { type WishResult } from "@/components/composer/ShareResult"
 import SignatureFields from "@/components/composer/SignatureFields";
 import StepHeader from "@/components/composer/StepHeader";
 import WishPreview from "@/components/composer/WishPreview";
+import { getEdition } from "@/lib/editions";
 import {
   FILL_MESSAGE_EVENT,
   SELECT_EDITION_EVENT,
@@ -366,9 +367,8 @@ export default function WishComposer({
               date={today}
             />
             <p className="bn-composer-aside-note">
-              L’écrin {edition === "ivoire" ? "Ivoire" : edition === "minuit" ? "Minuit" : edition === "rouge" ? "Rouge" : "Aurore"}{" "}
-              est inclus, comme les trois autres. Vous pourrez relire votre vœu autant de fois que
-              vous voudrez.
+              L’écrin {getEdition(edition).name} est inclus, comme les trois autres. Vous pourrez
+              relire votre vœu autant de fois que vous voudrez.
             </p>
           </aside>
         </div>
