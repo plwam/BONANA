@@ -26,6 +26,14 @@ export const faq = {
       a: "Non. Pour l’envoi anonyme, BONANA expédie lui-même le lien depuis ses propres comptes WhatsApp et e-mail : le destinataire reçoit un message signé BONANA qui ne contient que le lien du vœu. Ni votre numéro, ni votre adresse e-mail, ni votre nom (si vous avez choisi « Rester anonyme ») ne lui sont communiqués.",
     },
     {
+      q: "Y a-t-il une limite pour l’envoi anonyme ?",
+      a: "Pour éviter les abus, BONANA limite les envois anonymes à 3 par minute et 8 par tranche de 10 minutes pour un même appareil, avec un plafond quotidien global. Si la limite est atteinte, le lien unique reste disponible : vous pouvez le copier ou l’envoyer vous-même depuis WhatsApp ou votre messagerie.",
+    },
+    {
+      q: "Mon brouillon est-il conservé ?",
+      a: "Oui, sur votre appareil uniquement : tant que vous n’avez pas envoyé le vœu, BONANA garde votre texte et votre écrin dans le stockage local de votre navigateur pour vous permettre de reprendre la rédaction plus tard. Le numéro WhatsApp et l’adresse e-mail du destinataire n’y sont jamais enregistrés, et le brouillon s’efface dès l’envoi ou via le bouton « Effacer ».",
+    },
+    {
       q: "BONANA est-il gratuit ?",
       a: "Oui, entièrement gratuit et sans publicité. Vous pouvez créer autant de vœux que vous le souhaitez, pour toutes les occasions.",
     },
