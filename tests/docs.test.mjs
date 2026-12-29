@@ -31,7 +31,7 @@ test("toutes les variables d'environnement du code figurent dans .env.example", 
   const sourceFiles = [
     ...walk("lib").filter((file) => file.endsWith(".ts")),
     "app/layout.tsx",
-    "app/page.tsx",
+    "app/(accueil)/page.tsx",
     "app/manifest.ts",
     "app/robots.ts",
     "app/sitemap.ts",

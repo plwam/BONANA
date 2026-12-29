@@ -145,15 +145,16 @@ Un vœu est un petit objet JSON encodé en base64url (UTF-8 strict) :
 
 ```
 app/
-  layout.tsx, globals.css, page.tsx
-  loading.tsx, error.tsx, global-error.tsx, not-found.tsx
+  layout.tsx, globals.css
+  error.tsx, global-error.tsx, not-found.tsx
   opengraph-image.tsx, twitter-image.tsx, icon.svg, apple-icon.png
   manifest.ts, robots.ts, sitemap.ts
+  (accueil)/page.tsx             page d'accueil
+  (accueil)/loading.tsx          écran de chargement de l'accueil
   confidentialite/page.tsx
   api/send/route.ts              API d'envoi anonyme
-  w/[token]/page.tsx             page destinataire (noindex)
+  w/[token]/page.tsx             page destinataire (noindex, 404 si jeton invalide)
   w/[token]/opengraph-image.tsx  aperçu social dynamique
-  w/[token]/loading.tsx
 components/
   WishComposer.tsx, WishExperience.tsx, WishActions.tsx, WishNotFound.tsx
   composer/ (StepHeader, FieldError, RelationPicker, MessageField,
