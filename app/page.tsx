@@ -10,8 +10,17 @@ import Pointer from "@/components/Pointer";
 import QuoteLibrary from "@/components/QuoteLibrary";
 import Ritual from "@/components/Ritual";
 import Testimonials from "@/components/Testimonials";
+import WishComposer from "@/components/WishComposer";
+import { parseHomeParams } from "@/lib/home-params";
+import { todayIso } from "@/lib/wish";
 
-export default function Home() {
+interface HomeProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function Home({ searchParams }: HomeProps) {
+  const params = parseHomeParams(await searchParams);
+
   return (
     <>
       <Pointer />
@@ -26,7 +35,12 @@ export default function Home() {
           <Editions />
           <Ritual />
           <QuoteLibrary />
-          <section id="composer" className="bn-section" aria-label="Composer mon vœu" />
+          <WishComposer
+            initialRelation={params.relation}
+            initialEdition={params.edition}
+            fromWish={params.fromWish}
+            today={todayIso()}
+          />
           <Gallery />
           <Testimonials />
           <Faq />
