@@ -49,4 +49,16 @@ export const quotesAmour: Quote[] = [
     author: "Maison BONANA",
     tone: "amour",
   },
+  {
+    id: "amour-09",
+    text: "Aimer, c’est trouver dans le bonheur de l’autre une part du sien.",
+    author: "Maison BONANA",
+    tone: "amour",
+  },
+  {
+    id: "amour-10",
+    text: "Il y a des regards qui disent tout, et le tien en dit encore plus.",
+    author: "Maison BONANA",
+    tone: "amour",
+  },
 ];
