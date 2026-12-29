@@ -25,16 +25,21 @@ export function buildWishMetadata(token: string): Metadata {
 
   const signature = senderLabel({ sender: wish.sender, anonymous: wish.anonymous });
   const preview = truncateText(wish.message, 150);
-  const title = wish.recipient
-    ? `Un vœu pour ${wish.recipient}`
-    : `${signature} t’a laissé un vœu`;
+  const title = wish.isPublic
+    ? wish.recipient
+      ? `Un vœu pour ${wish.recipient}`
+      : "Un vœu pour tout le groupe"
+    : wish.recipient
+      ? `Un vœu pour ${wish.recipient}`
+      : `${signature} t’a laissé un vœu`;
   const socialTitle = `${title} — ${SITE_NAME}`;
   const edition = getEdition(wish.edition);
   const url = `${WISH_PATH_PREFIX}${token}`;
+  const kind = wish.isPublic ? "un vœu collectif" : "un vœu";
 
   return {
     title,
-    description: `« ${preview} » — un vœu signé ${signature}, à ouvrir dans l’écrin ${edition.name}.`,
+    description: `« ${preview} » — ${kind} signé ${signature}, à ouvrir dans l’écrin ${edition.name}.`,
     robots: NOINDEX,
     alternates: { canonical: url },
     openGraph: {

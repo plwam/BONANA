@@ -50,6 +50,30 @@ test("buildWishMetadata gere un voeu anonyme sans destinataire", () => {
   assert.equal(meta.description.includes("Paterne"), false);
 });
 
+test("buildWishMetadata gere un voeu collectif public", () => {
+  const token = encodeWish({
+    ...baseWish,
+    relation: "groupe",
+    recipient: "",
+    edition: "aurore",
+  });
+  const meta = buildWishMetadata(token);
+  assert.equal(meta.title, "Un vœu pour tout le groupe");
+  assert.equal(meta.openGraph.title, "Un vœu pour tout le groupe — BONANA");
+  assert.match(meta.description, /un vœu collectif signé Paterne/);
+  assert.match(meta.description, /Aurore/);
+  assert.deepEqual(meta.robots, { index: false, follow: false });
+
+  const named = encodeWish({
+    ...baseWish,
+    relation: "groupe",
+    recipient: "Les amis du quartier",
+  });
+  const namedMeta = buildWishMetadata(named);
+  assert.equal(namedMeta.title, "Un vœu pour Les amis du quartier");
+  assert.match(namedMeta.description, /un vœu collectif/);
+});
+
 test("buildWishMetadata tronque les messages tres longs dans les apercus", () => {
   const longMessage = "Des mots justes ".repeat(30).trim();
   const token = encodeWish({ ...baseWish, message: longMessage, recipient: "" });

@@ -43,9 +43,12 @@ export default function WishExperience({ wish }: { wish: DecodedWish }) {
             <small>Maison de vœux</small>
           </span>
         </Link>
-        <span className="wx-edition-tag">
-          Écrin {edition.name} <i aria-hidden="true">·</i> {edition.number}
-        </span>
+        <div className="wx-top-tags">
+          {wish.isPublic ? <span className="wx-public-tag">Vœu collectif</span> : null}
+          <span className="wx-edition-tag">
+            Écrin {edition.name} <i aria-hidden="true">·</i> {edition.number}
+          </span>
+        </div>
       </header>
 
       <div className="wx-wrap">
@@ -114,8 +117,9 @@ export default function WishExperience({ wish }: { wish: DecodedWish }) {
               Un vœu, <em>ça se transmet.</em>
             </h2>
             <p>
-              Vous venez de recevoir quelques mots qui comptent. Prenez trente secondes pour en
-              offrir à quelqu’un qui, vous le savez, en a besoin aujourd’hui.
+              {wish.isPublic
+                ? "Ce vœu est collectif : partagez-le dans votre groupe, chaque membre peut l’ouvrir. Prenez aussi trente secondes pour en offrir un à quelqu’un qui compte."
+                : "Vous venez de recevoir quelques mots qui comptent. Prenez trente secondes pour en offrir à quelqu’un qui, vous le savez, en a besoin aujourd’hui."}
             </p>
           </div>
           <div className="wx-turn-panel">
