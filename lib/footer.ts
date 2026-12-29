@@ -39,5 +39,6 @@ export const footer = {
     "Conçu avec soin, sans cookies ni traqueurs.",
     "Les vœux voyagent dans le lien, pas dans nos serveurs.",
   ],
+  legal: [{ label: "Confidentialité", href: "/confidentialite" }],
   github: { label: "Code source", href: "https://github.com/plwam/BONANA" },
 };
