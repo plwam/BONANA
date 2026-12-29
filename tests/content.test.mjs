@@ -13,13 +13,17 @@ import { parseHomeParams } from "../lib/home-params.ts";
 import { sampleWishes, sampleWishPath } from "../lib/samples.ts";
 import { decodeWish, EDITION_IDS, RELATION_IDS } from "../lib/wish.ts";
 import {
+  breadcrumbJsonLd,
   buildHomeJsonLd,
+  buildPrivacyJsonLd,
   faqJsonLd,
+  howToJsonLd,
   organizationJsonLd,
   serializeJsonLd,
   webApplicationJsonLd,
   websiteJsonLd,
 } from "../lib/structured-data.ts";
+import { SITE_URL } from "../lib/seo.ts";
 import { faq } from "../lib/faq.ts";
 
 test("la bibliothèque compte 40 citations uniques réparties en 4 tons", () => {
@@ -111,11 +115,21 @@ test("chaque écrin dispose d'un vœu d'exemple décodable", () => {
 test("les données structurées décrivent le site, l'application et la FAQ", () => {
   const graph = buildHomeJsonLd();
   assert.equal(graph["@context"], "https://schema.org");
-  assert.equal(graph["@graph"].length, 4);
+  assert.equal(graph["@graph"].length, 5);
   assert.equal(websiteJsonLd()["@type"], "WebSite");
   assert.equal(organizationJsonLd()["@type"], "Organization");
+  assert.equal(organizationJsonLd().sameAs, undefined);
   assert.equal(webApplicationJsonLd()["@type"], "WebApplication");
   assert.equal(webApplicationJsonLd().offers.price, "0");
+  const howTo = howToJsonLd();
+  assert.equal(howTo["@type"], "HowTo");
+  assert.equal(howTo.step.length, 4);
+  assert.deepEqual(
+    howTo.step.map((step) => step.position),
+    [1, 2, 3, 4],
+  );
+  assert.ok(howTo.step.every((step) => step["@type"] === "HowToStep" && step.name && step.text));
+  assert.equal(JSON.stringify(buildHomeJsonLd()).includes("github.com"), false);
   const questions = faqJsonLd();
   assert.equal(questions["@type"], "FAQPage");
   assert.equal(questions.mainEntity.length, faq.items.length);
@@ -125,6 +139,26 @@ test("les données structurées décrivent le site, l'application et la FAQ", ()
     assert.equal(item.acceptedAnswer["@type"], "Answer");
     assert.ok(item.acceptedAnswer.text.length > 20);
   }
+});
+
+test("le fil d'Ariane et le graphe de confidentialite pointent vers SITE_URL", () => {
+  const trail = breadcrumbJsonLd([
+    { name: "Accueil", path: "/" },
+    { name: "Confidentialité", path: "/confidentialite" },
+  ]);
+  assert.equal(trail["@type"], "BreadcrumbList");
+  assert.equal(trail.itemListElement.length, 2);
+  assert.equal(trail.itemListElement[0].position, 1);
+  assert.equal(trail.itemListElement[0].item, `${SITE_URL}/`);
+  assert.equal(trail.itemListElement[1].item, `${SITE_URL}/confidentialite`);
+
+  const graph = buildPrivacyJsonLd();
+  assert.equal(graph["@context"], "https://schema.org");
+  assert.equal(graph["@graph"].length, 2);
+  assert.equal(graph["@graph"][0]["@type"], "WebPage");
+  assert.equal(graph["@graph"][0].url, `${SITE_URL}/confidentialite`);
+  assert.equal(graph["@graph"][1]["@type"], "BreadcrumbList");
+  assert.equal(JSON.stringify(graph).includes("github.com"), false);
 });
 
 test("serializeJsonLd neutralise les chevrons pour éviter toute fermeture de script", () => {
