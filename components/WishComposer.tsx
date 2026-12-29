@@ -2,8 +2,8 @@
 
 // Le composeur de vœux : cinq étapes courtes, un aperçu vivant et un lien
 // unique autoportant. Tout se passe dans le navigateur — rien n'est stocké.
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowUpRight, Loader2, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { ArrowUpRight, FileText, Loader2, Sparkles } from "lucide-react";
 import EditionField from "@/components/composer/EditionField";
 import DeliveryField from "@/components/composer/DeliveryField";
 import MessageField from "@/components/composer/MessageField";
@@ -16,6 +16,14 @@ import SignatureFields from "@/components/composer/SignatureFields";
 import StepHeader from "@/components/composer/StepHeader";
 import WishPreview from "@/components/composer/WishPreview";
 import type { DeliveryCapabilities } from "@/lib/delivery";
+import {
+  clearStoredDraft,
+  getServerDraftSnapshot,
+  getStoredDraftSnapshot,
+  isDraftWorthSaving,
+  subscribeDraft,
+  writeStoredDraft,
+} from "@/lib/draft";
 import { getEdition } from "@/lib/editions";
 import {
   FILL_MESSAGE_EVENT,
@@ -81,6 +89,29 @@ export default function WishComposer({
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [result, setResult] = useState<WishResult | null>(null);
   const [sending, setSending] = useState(false);
+  const [draftDismissed, setDraftDismissed] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  const storedDraft = useSyncExternalStore(
+    subscribeDraft,
+    getStoredDraftSnapshot,
+    getServerDraftSnapshot,
+  );
+  const isDirty =
+    relation !== initialRelation ||
+    recipient.length > 0 ||
+    message.length > 0 ||
+    sender.length > 0 ||
+    anonymous ||
+    edition !== initialEdition;
+
+  useEffect(() => {
+    if (!isDirty || result) return;
+    const entry = { relation, message, sender, anonymous, recipient, edition };
+    if (isDraftWorthSaving(entry)) {
+      writeStoredDraft(entry);
+    }
+  }, [isDirty, result, relation, message, sender, anonymous, recipient, edition]);
 
   useEffect(() => {
     const onSelectEdition = (event: Event) => {
@@ -221,6 +252,7 @@ export default function WishComposer({
         : null;
 
     setErrors({});
+    clearStoredDraft();
 
     // Envoi anonyme par BONANA : le message part du site, sans aucune
     // coordonnée de l'expéditeur. Sinon, on retombe sur le partage classique.
@@ -253,9 +285,31 @@ export default function WishComposer({
     }
   }
 
+  function handleRestoreDraft() {
+    if (!storedDraft) return;
+    setRelation(storedDraft.relation);
+    setRecipient(storedDraft.recipient);
+    setMessage(storedDraft.message);
+    setSender(storedDraft.sender);
+    setAnonymous(storedDraft.anonymous);
+    setEdition(storedDraft.edition);
+    setShowTemplates(false);
+    setErrors({});
+    setDraftRestored(true);
+    setDraftDismissed(true);
+  }
+
+  function handleDismissDraft() {
+    clearStoredDraft();
+    setDraftDismissed(true);
+  }
+
   function handleReset() {
+    clearStoredDraft();
     setResult(null);
     setSending(false);
+    setDraftRestored(false);
+    setDraftDismissed(false);
     setRelation("");
     setRecipient("");
     setMessage("");
@@ -290,6 +344,28 @@ export default function WishComposer({
               chaîne : écrivez quelques mots à quelqu’un qui compte.
             </span>
           </p>
+        ) : null}
+
+        {storedDraft && !isDirty && !result && !draftDismissed && !draftRestored ? (
+          <div className="bn-composer-draft" role="status">
+            <FileText size={15} aria-hidden="true" />
+            <span>
+              <strong>Un brouillon vous attend.</strong> Votre dernier vœu en cours a été conservé
+              sur cet appareil, sans ses coordonnées.
+            </span>
+            <span className="bn-composer-draft-actions">
+              <button type="button" className="bn-btn bn-btn--sm" onClick={handleRestoreDraft}>
+                Reprendre
+              </button>
+              <button
+                type="button"
+                className="bn-btn bn-btn--sm bn-btn--ghost"
+                onClick={handleDismissDraft}
+              >
+                Effacer
+              </button>
+            </span>
+          </div>
         ) : null}
 
         <div className="bn-composer-grid">
