@@ -12,6 +12,8 @@ import Ritual from "@/components/Ritual";
 import Testimonials from "@/components/Testimonials";
 import WishComposer from "@/components/WishComposer";
 import { parseHomeParams } from "@/lib/home-params";
+import { isEmailConfigured } from "@/lib/send-email";
+import { isWhatsAppConfigured } from "@/lib/send-whatsapp";
 import { buildHomeJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { todayIso } from "@/lib/wish";
 
@@ -21,6 +23,7 @@ interface HomeProps {
 
 export default async function Home({ searchParams }: HomeProps) {
   const params = parseHomeParams(await searchParams);
+  const delivery = { whatsapp: isWhatsAppConfigured(), email: isEmailConfigured() };
 
   return (
     <>
@@ -45,6 +48,7 @@ export default async function Home({ searchParams }: HomeProps) {
             initialEdition={params.edition}
             fromWish={params.fromWish}
             today={todayIso()}
+            delivery={delivery}
           />
           <Gallery />
           <Testimonials />
