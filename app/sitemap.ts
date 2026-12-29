@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "../lib/seo.ts";
 
 // Seules les pages publiques figurent au sitemap : les vœux restent noindex.
 export default function sitemap(): MetadataRoute.Sitemap {
