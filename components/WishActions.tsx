@@ -1,10 +1,11 @@
 "use client";
 
-// Actions discrètes de la page vœu : copier le lien reçu ou le partager tel
-// quel, pour prolonger la chaîne sans jamais forcer la main.
+// Actions discrètes de la page vœu : copier le lien reçu, le partager, l'envoyer
+// sur WhatsApp ou l'imprimer pour le garder.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Copy, Share2 } from "lucide-react";
+import { Check, Copy, MessageCircle, Printer, Share2 } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
+import { buildWhatsAppShareUrl } from "@/lib/wish";
 
 const subscribeNoop = () => () => {};
 
@@ -49,6 +50,11 @@ export default function WishActions() {
     }
   }
 
+  function handleWhatsApp() {
+    const text = `Quelqu'un t'a laissé un vœu sur BONANA — découvre-le ici : ${window.location.href}`;
+    window.open(buildWhatsAppShareUrl(text), "_blank", "noopener,noreferrer");
+  }
+
   return (
     <div className="wx-actions">
       <button type="button" className="wx-btn wx-btn--ghost" onClick={handleCopy}>
@@ -79,6 +85,14 @@ export default function WishActions() {
           )}
         </button>
       ) : null}
+      <button type="button" className="wx-btn wx-btn--ghost" onClick={handleWhatsApp}>
+        WhatsApp
+        <MessageCircle size={15} aria-hidden="true" />
+      </button>
+      <button type="button" className="wx-btn wx-btn--ghost" onClick={() => window.print()}>
+        Imprimer
+        <Printer size={15} aria-hidden="true" />
+      </button>
     </div>
   );
 }
