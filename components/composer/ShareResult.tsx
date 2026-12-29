@@ -296,6 +296,16 @@ export default function ShareResult({
         </button>
       </div>
 
+      <span className="bn-visually-hidden" role="status" aria-live="polite">
+        {copied
+          ? "Lien copié dans le presse-papiers."
+          : textCopied
+            ? "Message copié dans le presse-papiers."
+            : shareDone
+              ? "Partage effectué."
+              : ""}
+      </span>
+
       <p className="bn-result-note">
         <span aria-hidden="true">✦</span>
         {sentAnonymously
