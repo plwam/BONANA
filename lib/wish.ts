@@ -13,6 +13,7 @@ export const RELATION_IDS = [
   "bestfriend",
   "collegue",
   "fratrie",
+  "groupe",
   "moi",
 ] as const;
 
@@ -50,6 +51,8 @@ export interface WishInput {
   anonymous?: boolean;
   recipient?: string;
   date?: string;
+  /** Vœu collectif : le lien est destiné à être partagé publiquement (groupe WhatsApp…). */
+  public?: boolean;
 }
 
 /** Forme compacte sérialisée dans le lien : des clés d'une lettre pour limiter la longueur. */
@@ -62,6 +65,7 @@ export interface WishPayload {
   a?: 1;
   r?: string;
   d?: string;
+  p?: 1;
 }
 
 export interface DecodedWish {
@@ -72,6 +76,7 @@ export interface DecodedWish {
   anonymous: boolean;
   recipient: string | null;
   date: string | null;
+  isPublic: boolean;
 }
 
 export interface ContactDetails {
@@ -186,6 +191,7 @@ export function encodeWish(input: WishInput): string {
   if (recipient) payload.r = recipient;
   const date = normalizeDate(input.date);
   if (date) payload.d = date;
+  if (Boolean(input.public) || input.relation === "groupe") payload.p = 1;
   return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
 }
 
@@ -245,6 +251,7 @@ export function decodeWish(token: string): DecodedWish | null {
     anonymous,
     recipient: recipientRaw || null,
     date: normalizeDate(raw.d),
+    isPublic: raw.p === 1 || raw.p === true || raw.t === "groupe",
   };
 }
 
@@ -257,7 +264,7 @@ export function validateDraft(
   const errors: ValidationErrors = {};
 
   if (!draft.relation || !isRelationId(draft.relation)) {
-    errors.relation = "Choisissez le lien qui vous unit à la personne.";
+    errors.relation = "Choisissez le lien qui vous unit.";
   }
 
   const message = cleanMessage(draft.message);
@@ -353,6 +360,7 @@ export interface ShareIdentity {
   sender: string | null;
   anonymous: boolean;
   recipient?: string | null;
+  isPublic?: boolean;
 }
 
 export function senderLabel(identity: Pick<ShareIdentity, "sender" | "anonymous">): string {
@@ -365,6 +373,16 @@ export function buildInvitationText(
   identity: ShareIdentity & { message: string },
   url: string,
 ): string {
+  if (identity.isPublic) {
+    return [
+      "💌 Un vœu pour tout le groupe :",
+      "",
+      `« ${identity.message} »`,
+      "",
+      "Chaque membre peut l’ouvrir ici :",
+      url,
+    ].join("\n");
+  }
   const signature = senderLabel(identity);
   return [
     `💌 ${signature} t'a laissé un vœu :`,
@@ -376,7 +394,10 @@ export function buildInvitationText(
   ].join("\n");
 }
 
-export function buildEmailSubject(identity: Pick<ShareIdentity, "sender" | "anonymous">): string {
+export function buildEmailSubject(
+  identity: Pick<ShareIdentity, "sender" | "anonymous" | "isPublic">,
+): string {
+  if (identity.isPublic) return "Un vœu pour tout le groupe";
   if (identity.anonymous || !identity.sender) return "Un vœu rien que pour toi";
   return `${identity.sender} t'a écrit un vœu`;
 }
@@ -385,7 +406,11 @@ export function buildEmailBody(
   identity: ShareIdentity & { message: string },
   url: string,
 ): string {
-  const greeting = identity.recipient ? `Bonjour ${identity.recipient},` : "Bonjour,";
+  const greeting = identity.recipient
+    ? `Bonjour ${identity.recipient},`
+    : identity.isPublic
+      ? "Bonjour à tous,"
+      : "Bonjour,";
   return [
     greeting,
     "",
@@ -426,5 +451,6 @@ export function draftToInput(draft: WishDraft): WishInput | null {
     anonymous: draft.anonymous,
     recipient: draft.recipient,
     date: draft.date,
+    public: draft.relation === "groupe",
   };
 }

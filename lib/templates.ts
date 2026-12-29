@@ -115,6 +115,21 @@ export const templates: WishTemplate[] = [
     text: "Même à des kilomètres, une seule de tes voix suffit à me ramener à la maison. Je t’embrasse fort.",
   },
   {
+    id: "groupe-1",
+    relation: "groupe",
+    text: "À toute la bande : que cette année vous garde soudés, joyeux et prêts pour de nouvelles aventures.",
+  },
+  {
+    id: "groupe-2",
+    relation: "groupe",
+    text: "Merci d’être cette équipe qui transforme les jours ordinaires en bons souvenirs. Je vous souhaite le meilleur, à vous tous.",
+  },
+  {
+    id: "groupe-3",
+    relation: "groupe",
+    text: "Un seul message pour vous tous : continuons de rire fort, de nous soutenir et de célébrer chaque victoire ensemble.",
+  },
+  {
     id: "moi-1",
     relation: "moi",
     text: "Je t’écris pour te rappeler que tu as déjà traversé des choses que tu croyais impossibles. Continue, tu es sur la bonne voie.",

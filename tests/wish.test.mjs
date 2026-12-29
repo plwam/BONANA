@@ -62,6 +62,34 @@ test("encodeWish anonyme : le nom n'est pas inclus et le décodage le marque ano
   assert.ok(!token.includes("fuiter"));
 });
 
+test("encodeWish marque un voeu de groupe comme public et reste compatible", () => {
+  const groupToken = encodeWish({
+    relation: "groupe",
+    edition: "aurore",
+    message: "Bonjour à tous et bonne année !",
+    sender: "Lina",
+  });
+  const raw = JSON.parse(Buffer.from(groupToken, "base64url").toString("utf8"));
+  assert.equal(raw.t, "groupe");
+  assert.equal(raw.p, 1);
+  const decoded = decodeWish(groupToken);
+  assert.equal(decoded?.isPublic, true);
+  assert.equal(decoded?.relation, "groupe");
+
+  const privateToken = encodeWish(baseDraft);
+  assert.equal(decodeWish(privateToken)?.isPublic, false);
+  assert.equal(
+    decodeWish(encodeWish({ ...baseDraft, public: true }))?.isPublic,
+    true,
+  );
+
+  // Un jeton « groupe » émis avant l’ajout du marqueur reste un vœu public.
+  const legacy = Buffer.from(
+    JSON.stringify({ v: 1, t: "groupe", e: "ivoire", m: "Coucou tout le monde", n: "Lina" }),
+  ).toString("base64url");
+  assert.equal(decodeWish(legacy)?.isPublic, true);
+});
+
 test("encodeWish sans destinataire ni date reste compact et valide", () => {
   const token = encodeWish({
     relation: "friend",
@@ -206,7 +234,11 @@ test("draftToInput renvoie null si la relation manque et mappe les champs", () =
   assert.ok(input);
   assert.equal(input.relation, "crush");
   assert.equal(input.sender, "Paterne");
+  assert.equal(input.public, false);
   assert.equal(draftToInput({ ...baseDraft, anonymous: true, sender: "Secret" })?.sender, undefined);
+  const groupInput = draftToInput({ ...baseDraft, relation: "groupe", recipient: "" });
+  assert.equal(groupInput?.public, true);
+  assert.equal(groupInput?.relation, "groupe");
 });
 
 test("construction des liens de partage", () => {
@@ -237,6 +269,21 @@ test("textes d'invitation, objet et corps d'e-mail", () => {
   const body = buildEmailBody({ ...identity, message: "Bonne année !" }, "https://x.test/w/T");
   assert.ok(body.startsWith("Bonjour Awa,"));
   assert.ok(body.endsWith("— BONANA, maison de vœux"));
+
+  const groupIdentity = { sender: "Paterne", anonymous: false, recipient: "", isPublic: true };
+  assert.equal(buildEmailSubject(groupIdentity), "Un vœu pour tout le groupe");
+  const groupText = buildInvitationText(
+    { ...groupIdentity, message: "Bonne année à vous tous !" },
+    "https://x.test/w/G",
+  );
+  assert.ok(groupText.startsWith("💌 Un vœu pour tout le groupe :"));
+  assert.ok(groupText.includes("Chaque membre peut l’ouvrir ici :"));
+  assert.ok(groupText.includes("https://x.test/w/G"));
+  const groupBody = buildEmailBody(
+    { ...groupIdentity, message: "Bonne année à vous tous !" },
+    "https://x.test/w/G",
+  );
+  assert.ok(groupBody.startsWith("Bonjour à tous,"));
 });
 
 test("formatage des dates et troncature des textes", () => {

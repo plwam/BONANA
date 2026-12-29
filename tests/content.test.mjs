@@ -61,8 +61,8 @@ test("pickRandomQuote respecte le ton, exclut l'identifiant et borne le hasard",
   assert.equal(pickRandomQuote("amour", "toutes", () => 0).tone, "amour");
 });
 
-test("les huit relations et les quatre écrins sont cohérents", () => {
-  assert.equal(relations.length, 8);
+test("les neuf relations et les quatre écrins sont cohérents", () => {
+  assert.equal(relations.length, 9);
   assert.deepEqual(relations.map((r) => r.id).sort(), [...RELATION_IDS].sort());
   assert.equal(EDITION_IDS.length, 4);
   for (const relation of relations) {
@@ -70,9 +70,13 @@ test("les huit relations et les quatre écrins sont cohérents", () => {
     assert.ok(relation.dative.trim().length > 0);
     assert.ok(getTemplatesFor(relation.id).length >= 2, relation.id);
   }
+  const group = getRelation("groupe");
+  assert.equal(group.chip, "Un groupe");
+  assert.equal(group.dative, "À vous tous");
+  assert.equal(getTemplatesFor("groupe").length, 3);
   assert.equal(getRelation("inconnu").id, relations[0].id);
-  assert.equal(templates.length, 24);
-  assert.equal(new Set(templates.map((t) => t.id)).size, 24);
+  assert.equal(templates.length, 27);
+  assert.equal(new Set(templates.map((t) => t.id)).size, 27);
 });
 
 test("parseHomeParams valide relation, écrin et retour de vœu", () => {

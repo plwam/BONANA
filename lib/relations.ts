@@ -94,6 +94,17 @@ export const relations: Relation[] = [
     icon: "heart-handshake",
   },
   {
+    id: "groupe",
+    chip: "Un groupe",
+    dative: "À vous tous",
+    eyebrow: "Le collectif",
+    tagline: "Un seul vœu pour toute la bande.",
+    description:
+      "Pour souhaiter le meilleur à un groupe WhatsApp, une équipe, une promo ou une bande d’amis : chaque membre ouvre le même lien.",
+    tone: "amitie",
+    icon: "users",
+  },
+  {
     id: "moi",
     chip: "Pour moi",
     dative: "À moi-même",
