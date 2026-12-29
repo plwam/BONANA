@@ -68,6 +68,9 @@ message prérempli, et le lien reste copiable.
 #### Activer l’envoi anonyme
 
 Toutes les variables sont documentées dans [`.env.example`](./.env.example).
+Le guide pas à pas (configuration des fournisseurs, modèle WhatsApp Meta,
+passerelle générique, garde-fous et test `curl`) se trouve dans
+[`docs/ENVOI-ANONYME.md`](./docs/ENVOI-ANONYME.md).
 
 **E-mail** — au choix :
 - **Resend** : `RESEND_API_KEY` + `BONANA_MAIL_FROM="BONANA <voeux@votredomaine.com>"`
@@ -206,6 +209,20 @@ npm test
   neutres, échappement HTML, origine autorisée, limiteur de débit, quota
   quotidien, charges utiles et gestion d’erreurs Resend/Brevo et
   WhatsApp Cloud/passerelle (19 tests).
+- `tests/api-send.test.mjs` : route `POST /api/send` de bout en bout (méthodes
+  refusées, origine, honeypot, 503 sans fournisseur, envoi via passerelle,
+  échec fournisseur, débit par IP, quota quotidien).
+- `tests/content.test.mjs` : citations, relations, formules, exemples, données
+  structurées et FAQ.
+- `tests/wish-meta.test.mjs`, `tests/routes.test.mjs` : métadonnées d’un vœu,
+  normalisation d’URL, manifeste PWA, `robots.txt`, sitemap et icônes.
+- `tests/draft.test.mjs`, `tests/theme.test.mjs` : brouillon local et thème.
+- `tests/clipboard.test.mjs`, `tests/events.test.mjs`, `tests/og-fonts.test.mjs`,
+  `tests/privacy.test.mjs` : presse-papiers, événements internes, polices Open
+  Graph, politique de confidentialité et FAQ.
+
+Voir aussi [`CONTRIBUTING.md`](./CONTRIBUTING.md) pour les conventions et la
+liste des commandes avant de proposer une modification.
 
 ## Déploiement (Vercel — BONANASKY)
 
@@ -232,8 +249,8 @@ peut le lire). La seule préférence locale est `bonana-theme`. L’envoi anonym
 transmet le lien à un prestataire (Resend/Brevo et Meta/passerelle) sans
 conserver les coordonnées. Détails complets sur `/confidentialite`.
 
-## Licence
+## Crédits
 
-Code source ouvert sur <https://github.com/plwam/BONANA>. Les photographies
-proviennent de Pexels ; les polices Bodoni Moda et Manrope sont sous licence
-SIL Open Font License (voir `assets/fonts/`).
+Les photographies proviennent de Pexels ; les polices Bodoni Moda et Manrope
+sont sous licence SIL Open Font License (voir `assets/fonts/`). Le site
+n’affiche aucun lien externe vers son dépôt de code.
