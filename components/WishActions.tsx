@@ -93,6 +93,9 @@ export default function WishActions() {
         Imprimer
         <Printer size={15} aria-hidden="true" />
       </button>
+      <span className="bn-visually-hidden" role="status" aria-live="polite">
+        {copied ? "Lien copié dans le presse-papiers." : shared ? "Vœu partagé." : ""}
+      </span>
     </div>
   );
 }
