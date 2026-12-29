@@ -10,6 +10,7 @@ import {
   isAllowedOrigin,
   parseSendRequest,
   resolveDeliveryOrigin,
+  sendErrorResponse,
 } from "../lib/delivery.ts";
 import { decodeWish } from "../lib/wish.ts";
 import {
@@ -99,6 +100,37 @@ test("parseSendRequest : refuse les charges invalides", () => {
     parseSendRequest({ ...basePayload, message: "x".repeat(281) }).code,
     "invalid_wish",
   );
+});
+
+test("parseSendRequest nettoie les formats de contact autour du champ", () => {
+  const spaced = parseSendRequest({
+    ...basePayload,
+    channel: "email",
+    email: "  awa@exemple.com  ",
+    phone: "",
+  });
+  assert.equal(spaced.ok, true);
+  assert.equal(spaced.value.to, "awa@exemple.com");
+
+  const dashed = parseSendRequest({
+    ...basePayload,
+    phone: "+243 812-345-678",
+  });
+  assert.equal(dashed.ok, true);
+  assert.equal(dashed.value.to, "243812345678");
+
+  const missingDate = parseSendRequest({ ...basePayload, date: "" });
+  assert.equal(missingDate.ok, true);
+  const decoded = decodeWish(missingDate.value.token);
+  assert.equal(decoded.date, null);
+});
+
+test("sendErrorResponse renvoie une erreur normalisee", () => {
+  assert.deepEqual(sendErrorResponse("rate_limited", "Trop d’envois."), {
+    ok: false,
+    code: "rate_limited",
+    error: "Trop d’envois.",
+  });
 });
 
 test("parseSendRequest : n'accepte aucune URL ou identité injectée par le client", () => {
