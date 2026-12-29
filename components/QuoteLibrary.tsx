@@ -3,9 +3,10 @@
 // Bibliothèque de citations : onglets par ton, citation vedette, grille de
 // citations à copier en un clic pour les glisser dans un vœu ou un message.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Feather } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import { copyToClipboard } from "@/lib/clipboard";
+import { requestMessageFill } from "@/lib/events";
 import { getQuotesByTone, quoteTones } from "@/lib/quotes";
 import type { ToneId } from "@/lib/wish";
 
@@ -105,23 +106,33 @@ export default function QuoteLibrary() {
                   01 / {String(list.length).padStart(2, "0")} · {activeTone.description}
                 </span>
               </footer>
-              <button
-                type="button"
-                className="bn-btn bn-btn--sm bn-btn--light bn-quote-copy-main"
-                onClick={() => handleCopy(featured.id, featured.text, featured.author)}
-              >
-                {copiedId === featured.id ? (
-                  <>
-                    Citation copiée
-                    <Check size={15} aria-hidden="true" />
-                  </>
-                ) : (
-                  <>
-                    Copier la citation
-                    <Copy size={15} aria-hidden="true" />
-                  </>
-                )}
-              </button>
+              <div className="bn-quote-featured-actions">
+                <button
+                  type="button"
+                  className="bn-btn bn-btn--sm bn-btn--light bn-quote-copy-main"
+                  onClick={() => handleCopy(featured.id, featured.text, featured.author)}
+                >
+                  {copiedId === featured.id ? (
+                    <>
+                      Citation copiée
+                      <Check size={15} aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      Copier la citation
+                      <Copy size={15} aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+                <a
+                  href="#composer"
+                  className="bn-btn bn-btn--sm bn-btn--ghost bn-quote-use-main"
+                  onClick={() => requestMessageFill(featured.text)}
+                >
+                  Utiliser dans mon vœu
+                  <Feather size={15} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </blockquote>
 
@@ -135,26 +146,37 @@ export default function QuoteLibrary() {
                   <p>{quote.text}</p>
                   <footer>
                     <cite>{quote.author}</cite>
-                    <button
-                      type="button"
-                      className="bn-quote-card-copy"
-                      onClick={() => handleCopy(quote.id, quote.text, quote.author)}
-                      aria-label={
-                        copiedId === quote.id
-                          ? "Citation copiée"
-                          : `Copier la citation de ${quote.author}`
-                      }
-                    >
-                      {copiedId === quote.id ? (
-                        <>
-                          <Check size={13} aria-hidden="true" /> Copié
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={13} aria-hidden="true" /> Copier
-                        </>
-                      )}
-                    </button>
+                    <span className="bn-quote-card-actions">
+                      <a
+                        href="#composer"
+                        className="bn-quote-card-copy bn-quote-card-use"
+                        onClick={() => requestMessageFill(quote.text)}
+                        aria-label={`Utiliser la citation de ${quote.author} dans mon vœu`}
+                        title="Utiliser dans mon vœu"
+                      >
+                        <Feather size={12} aria-hidden="true" />
+                      </a>
+                      <button
+                        type="button"
+                        className="bn-quote-card-copy"
+                        onClick={() => handleCopy(quote.id, quote.text, quote.author)}
+                        aria-label={
+                          copiedId === quote.id
+                            ? "Citation copiée"
+                            : `Copier la citation de ${quote.author}`
+                        }
+                      >
+                        {copiedId === quote.id ? (
+                          <>
+                            <Check size={13} aria-hidden="true" /> Copié
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={12} aria-hidden="true" /> Copier
+                          </>
+                        )}
+                      </button>
+                    </span>
                   </footer>
                 </blockquote>
               </li>
