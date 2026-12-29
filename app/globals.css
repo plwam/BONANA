@@ -5325,6 +5325,34 @@ a {
   font-size: 0.62rem;
 }
 
+.bn-legal-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+  color: var(--quiet);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.bn-legal-breadcrumb a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.bn-legal-breadcrumb a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bn-legal-breadcrumb span[aria-hidden="true"] {
+  color: var(--gold);
+}
+
 .bn-legal-foot {
   border-top: 1px solid var(--rule);
 }
