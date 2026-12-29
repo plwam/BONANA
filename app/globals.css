@@ -4692,6 +4692,64 @@ a {
   color: var(--wx-ink);
 }
 
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  .wx {
+    min-height: 0;
+    background: #fff !important;
+    color: #17120f !important;
+  }
+
+  .wx-atmosphere,
+  .wx::after,
+  .wx-top,
+  .wx-visual,
+  .wx-turn,
+  .wx-foot {
+    display: none !important;
+  }
+
+  .wx-wrap {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .wx-letter {
+    padding: 0;
+    border: 1px solid #d8d0c5;
+    background: #fff;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .wx-letter::before {
+    display: none;
+  }
+
+  .wx-greeting,
+  .wx-date,
+  .wx-relnote {
+    color: #555;
+  }
+
+  .wx-message p {
+    color: #17120f;
+    font-size: 22pt;
+  }
+
+  .wx-sign {
+    border-top-color: #ccc;
+  }
+
+  .wx-sign-name strong {
+    color: #17120f;
+  }
+}
+
 @media (max-width: 960px) {
   .wx-wrap {
     grid-template-columns: 1fr;
