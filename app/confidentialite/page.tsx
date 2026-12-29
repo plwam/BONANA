@@ -37,6 +37,9 @@ export default function ConfidentialitePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildPrivacyJsonLd()) }}
       />
+      <a className="bn-skip" href="#contenu">
+        Aller au contenu
+      </a>
       <div className="bn-legal">
         <header className="bn-legal-top">
           <div className="bn-wrap bn-legal-top-inner">
@@ -51,8 +54,13 @@ export default function ConfidentialitePage() {
           </div>
         </header>
 
-        <main className="bn-wrap bn-legal-main">
+        <main id="contenu" className="bn-wrap bn-legal-main">
           <div className="bn-legal-head">
+            <nav className="bn-legal-breadcrumb" aria-label="Fil d’Ariane">
+              <Link href="/">Accueil</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">Confidentialité</span>
+            </nav>
             <p className="bn-eyebrow">{privacy.eyebrow}</p>
             <h1>
               {privacy.title} <em>{privacy.titleItalic}</em>
