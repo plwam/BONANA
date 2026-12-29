@@ -28,10 +28,11 @@ export const privacy = {
       id: "navigateur",
       title: "Ce qui reste dans votre navigateur",
       paragraphs: [
-        "Le site n’utilise aucun cookie publicitaire ni analytique. Une seule préférence facultative est enregistrée localement par votre navigateur :",
+        "Le site n’utilise aucun cookie publicitaire ni analytique. Deux éléments facultatifs sont enregistrés localement par votre navigateur, et rien n’est envoyé à BONANA :",
       ],
       items: [
         "bonana-theme (localStorage) : mémorise votre choix de thème clair ou sombre. Vous pouvez l’effacer à tout moment en vidant le stockage du site ou en changeant simplement de thème.",
+        "bonana-draft (localStorage) : conserve le vœu en cours de rédaction sur cet appareil pour vous permettre de le reprendre plus tard. Le numéro WhatsApp et l’adresse e-mail du destinataire n’y figurent jamais. Le brouillon s’efface dès l’envoi, ou via le bouton « Effacer ».",
       ],
     },
     {
