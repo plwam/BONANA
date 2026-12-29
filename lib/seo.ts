@@ -2,8 +2,30 @@
 // le manifeste et les données structurées (JSON-LD).
 // L’URL publique est surchargeable via NEXT_PUBLIC_SITE_URL au déploiement.
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/g, "") ?? "https://bonanasky.vercel.app";
+export const DEFAULT_SITE_URL = "https://bonanasky.vercel.app";
+
+/**
+ * Normalise l'URL publique du site : espaces et slashs finaux retirés, seules
+ * les URL http(s) absolues sont conservées. Toute valeur vide ou invalide
+ * retombe sur l'URL de production pour ne jamais casser le SEO.
+ */
+export function normalizeSiteUrl(
+  raw: string | undefined,
+  fallback: string = DEFAULT_SITE_URL,
+): string {
+  const trimmed = raw?.trim();
+  if (!trimmed) return fallback;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return fallback;
+    if (!url.hostname) return fallback;
+    return `${url.origin}${url.pathname.replace(/\/+$/g, "")}`;
+  } catch {
+    return fallback;
+  }
+}
+
+export const SITE_URL = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const SITE_NAME = "BONANA";
 export const SITE_LOCALE = "fr_FR";
