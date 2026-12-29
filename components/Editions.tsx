@@ -1,8 +1,10 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Eye } from "lucide-react";
 import EditionPicker from "@/components/EditionPicker";
 import Reveal from "@/components/Reveal";
 import { editions } from "@/lib/editions";
+import { sampleWishPath } from "@/lib/samples";
 
 // Les quatre écrins : cartes éditoriales en deux colonnes décalées, avec aperçu
 // des couleurs et bouton qui pré-remplit le composeur.
@@ -54,7 +56,18 @@ export default function Editions() {
                       <i style={{ background: edition.palette.accent }} />
                       <i style={{ background: edition.palette.ink }} />
                     </span>
-                    <EditionPicker edition={edition.id} />
+                    <div className="bn-edition-actions">
+                      <Link
+                        href={sampleWishPath(edition.id)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bn-edition-sample"
+                      >
+                        <Eye size={14} aria-hidden="true" />
+                        Voir un exemple
+                      </Link>
+                      <EditionPicker edition={edition.id} />
+                    </div>
                   </div>
                 </div>
               </article>
