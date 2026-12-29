@@ -49,4 +49,16 @@ export const quotesMotivation: Quote[] = [
     author: "Maison BONANA",
     tone: "motivation",
   },
+  {
+    id: "motivation-09",
+    text: "On ne gravit pas une montagne en un jour, mais chaque pas rapproche du sommet.",
+    author: "Maison BONANA",
+    tone: "motivation",
+  },
+  {
+    id: "motivation-10",
+    text: "Crois en ta voix intérieure, même quand elle tremble.",
+    author: "Maison BONANA",
+    tone: "motivation",
+  },
 ];
