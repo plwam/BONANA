@@ -12,7 +12,12 @@ import ShareResult, { type WishResult } from "@/components/composer/ShareResult"
 import SignatureFields from "@/components/composer/SignatureFields";
 import StepHeader from "@/components/composer/StepHeader";
 import WishPreview from "@/components/composer/WishPreview";
-import { SELECT_EDITION_EVENT, type SelectEditionDetail } from "@/lib/events";
+import {
+  FILL_MESSAGE_EVENT,
+  SELECT_EDITION_EVENT,
+  type FillMessageDetail,
+  type SelectEditionDetail,
+} from "@/lib/events";
 import {
   WISH_LIMITS,
   buildEmailBody,
@@ -78,6 +83,19 @@ export default function WishComposer({
     };
     window.addEventListener(SELECT_EDITION_EVENT, onSelectEdition);
     return () => window.removeEventListener(SELECT_EDITION_EVENT, onSelectEdition);
+  }, []);
+
+  useEffect(() => {
+    const onFillMessage = (event: Event) => {
+      const detail = (event as CustomEvent<FillMessageDetail>).detail;
+      if (!detail?.message?.trim()) return;
+      setMessage(detail.message.slice(0, WISH_LIMITS.message));
+      setShowTemplates(false);
+      setResult(null);
+      setErrors((current) => (current.message ? { ...current, message: undefined } : current));
+    };
+    window.addEventListener(FILL_MESSAGE_EVENT, onFillMessage);
+    return () => window.removeEventListener(FILL_MESSAGE_EVENT, onFillMessage);
   }, []);
 
   const draft: WishDraft = useMemo(
