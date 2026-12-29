@@ -52,5 +52,13 @@ export const testimonials = {
       edition: "Rouge",
       rating: 5,
     },
+    {
+      quote:
+        "Mon petit frère a reçu son vœu le jour de ses résultats. Il a dit que c’était « mieux qu’un message de prof ». Je confirme.",
+      author: "Yann M.",
+      context: "Mon frère · Douala",
+      edition: "Aurore",
+      rating: 5,
+    },
   ],
 };
